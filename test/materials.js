@@ -1,0 +1,15 @@
+"use strict";
+/* The built-in materials: every id counts, the averages of the library stand where they belong, and no name in Russian */
+const { H, ok, near, J, refuses, done } = require("./check.js"), MORE = require("../model/averages.json"), M = H.materials(), d = H.defaults("highline"), line = main => H.highline({ ...d, segments: [{ length_m: 50, main }] }), force = id => line(id).result.leashFall.anchor_kN.max;
+for (const [k, l] of Object.entries(M)) { ok(`${k}: no id twice`, new Set(l.map(m => m.id)).size === l.length); for (const m of l) { ok(`${m.id}: a rising curve`, m.curve.every(([f, e], i) => f > (m.curve[i - 1]?.[0] ?? 0) && e > (m.curve[i - 1]?.[1] ?? 0))); ok(`${m.id}: named in English`, m.name && !/[А-Яа-яЁё]/.test(m.name)); } }
+for (const m of M.highline.filter(m => m.kind !== "bungee")) ok(`${m.id} counts`, line(m.id).ok);
+for (const [k, a] of Object.entries(MORE)) ok(`${k}: an average, no product of its own`, a.models >= 3 && a.makers >= 2 && a.at4[0] < a.p.find(p => p[0] === 4)[1] && a.p.find(p => p[0] === 4)[1] < a.at4[1]);
+/* the stiffer the material, the harder the fall */
+const order = ["avg:tub", "avg:nylon", "avg:static", "avg:soft", "avg:polyester", "avg:hard", "avg:dyneema"].map(force); ok("from soft to stiff", order.every((f, i) => !i || f > order[i - 1])); ok("a semi-static rope is softer than a static one", force("avg:semistatic") < force("avg:static"));
+/* the same numbers given as one's own */
+{ const m = M.highline.find(m => m.id === "avg:polyester"), own = H.highline({ ...d, materials: [{ id: "mine", fibre: "polyester", curve: m.curve, weight_g_per_m: m.weight_g_per_m, width_mm: m.width_mm, strength_kN: m.strength_kN }], segments: [{ length_m: 50, main: "mine" }] }); ok("as one's own webbing", near(own.result.leashFall.anchor_kN.max, force("avg:polyester"), 1e-6) && own.result.standing.strengthRatio === line("avg:polyester").result.standing.strengthRatio); }
+{ const r = H.highline({ ...d, segments: [{ length_m: 25, main: [{ material: "avg:vectran", length_m: 10 }, { material: "avg:flat", length_m: 15 }], backup: "avg:polyester" }, { length_m: 25, main: "avg:nylon" }] }); ok("in pieces, as a backup, beside others", r.ok); const a = force("avg:flat"); line("avg:polyester"); ok("no trace in the next call", force("avg:flat") === a); }
+refuses("its name for one's own", H.highline({ ...d, materials: [{ id: "avg:polyester", curve: [[1, 1]] }] }), "materials[0].id"); refuses("the id of the other calculation", line("web:polyester"), "segments[0].main"); refuses("half a name", line("polyester"), "segments[0].main");
+for (const id of ["semistatic", "web:polyester", "web:dyneema"]) { const r = H.ropeJump({ system: "horizontal", rig: { base: [{ material: id }] } }); ok(`rope jumping on ${id}`, r.ok && r.result.rig.base[0].material === id && r.result.jumps[0].peak_g > 1); }
+ok("and the engine is left as it was", J(H.ropeJump({ system: "horizontal", rig: { base: [{ material: "db:own web:polyester" }] } }).ok) === "false");
+done("materials");

@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ropeAccess",
+  "title": "Rope access: a load held by ropes between anchors",
+  "type": "object",
+  "description": "The balance at rest of a load on one of five haul systems of static rope 10-11 mm; the ropes themselves weigh nothing.",
+  "properties": {
+    "system": {
+      "type": "string",
+      "enum": [
+        "trolley",
+        "deviation",
+        "crossHaul",
+        "skateblock",
+        "offPlane"
+      ],
+      "description": "trolley: a carrying rope with control ropes; deviation: a working rope through a pulley on a guy; crossHaul: two ropes to one point; skateblock: one rope over an upper pulley; offPlane: a cross haul pulled out of its plane, 3D."
+    },
+    "span_m": {
+      "type": "number",
+      "description": "Horizontal distance between the anchors A (left) and B (right).",
+      "minimum": 2,
+      "maximum": 100
+    },
+    "heightA_m": {
+      "type": "number",
+      "description": "Anchor A above the ground (skateblock: the upper one).",
+      "minimum": 1,
+      "maximum": 120
+    },
+    "heightB_m": {
+      "type": "number",
+      "description": "Anchor B above the ground (skateblock: the descender).",
+      "minimum": 0.3,
+      "maximum": 120
+    },
+    "anchorCAlong_m": {
+      "type": "number",
+      "description": "Off-plane: anchor C of the guy along A to B, from A.",
+      "minimum": -50,
+      "maximum": 150
+    },
+    "anchorCOut_m": {
+      "type": "number",
+      "description": "Off-plane: C out of the plane of A and B.",
+      "minimum": 0.5,
+      "maximum": 60
+    },
+    "anchorCHeight_m": {
+      "type": "number",
+      "description": "Off-plane: C above the ground.",
+      "minimum": 0.3,
+      "maximum": 120
+    },
+    "mass_kg": {
+      "type": "number",
+      "description": "The load.",
+      "minimum": 10,
+      "maximum": 500
+    },
+    "loadBelowPoint_m": {
+      "type": "number",
+      "description": "From the point where the load hangs to its lowest part.",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "pulleyEfficiency_pct": {
+      "type": "number",
+      "description": "Of the pulleys at a turn of 180 degrees; 42 is a bare carabiner and counts as rubbing along the arc.",
+      "minimum": 20,
+      "maximum": 99
+    },
+    "controlFromBelow": {
+      "type": "boolean",
+      "description": "The controlled ropes turn over a pulley at their anchor down to a descender on the ground.",
+      "default": false
+    },
+    "leftControl": {
+      "type": "boolean",
+      "description": "Trolley: a control rope from the left.",
+      "default": true
+    },
+    "rightControl": {
+      "type": "boolean",
+      "description": "Trolley: a control rope from the right.",
+      "default": true
+    },
+    "haulRatio": {
+      "type": "number",
+      "enum": [
+        1,
+        3,
+        6
+      ],
+      "description": "Mechanical advantage of the haul system on the rope: 1, 3 or 6.",
+      "default": 3
+    },
+    "people": {
+      "type": "number",
+      "enum": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "description": "How many people pull.",
+      "default": 1
+    },
+    "contours": {
+      "type": "string",
+      "enum": [
+        "two",
+        "twoLoose",
+        "one"
+      ],
+      "description": "two: two equal systems, half of the load on each; twoLoose: the second hangs slack; one.",
+      "default": "two"
+    },
+    "slack_m": {
+      "type": "number",
+      "description": "twoLoose: how much longer the ropes of the second contour are.",
+      "minimum": 0.02,
+      "maximum": 5,
+      "default": 0.2
+    },
+    "load": {
+      "type": "object",
+      "description": "Where the load hangs: the lengths of the ropes that hold it there are found. Without this and ropes_m, the place of the default. If it cannot hang there, the nearest place found; `atAsked` says so.",
+      "properties": {
+        "x_m": {
+          "type": "number",
+          "description": "From A.",
+          "minimum": -50,
+          "maximum": 150
+        },
+        "y_m": {
+          "type": "number",
+          "description": "Above the ground.",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "z_m": {
+          "type": "number",
+          "description": "offPlane: out of the plane.",
+          "minimum": 0,
+          "maximum": 60
+        }
+      },
+      "required": [
+        "x_m",
+        "y_m"
+      ],
+      "additionalProperties": false
+    },
+    "ropes_m": {
+      "type": "object",
+      "description": "Or the unloaded lengths of the ropes, from the anchor to the knot; those not given stay as in the default. Not together with `load`.",
+      "properties": {
+        "carrying": {
+          "type": "number",
+          "description": "trolley, skateblock: the carrying rope.",
+          "minimum": 0.4,
+          "maximum": 1000
+        },
+        "left": {
+          "type": "number",
+          "description": "The left control rope, the left rope or the guy of the deviation.",
+          "minimum": 0.4,
+          "maximum": 1000
+        },
+        "right": {
+          "type": "number",
+          "description": "The right control rope, the right rope or the working rope.",
+          "minimum": 0.4,
+          "maximum": 1000
+        },
+        "guy": {
+          "type": "number",
+          "description": "offPlane: the guy.",
+          "minimum": 0.4,
+          "maximum": 1000
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "lang": {
+      "type": "string",
+      "enum": [
+        "en",
+        "es",
+        "ru"
+      ],
+      "description": "Language of the texts in the answer.",
+      "default": "en"
+    }
+  },
+  "required": [
+    "system"
+  ],
+  "additionalProperties": false
+}

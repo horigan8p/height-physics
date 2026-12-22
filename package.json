@@ -1,0 +1,22 @@
+{
+  "name": "height-physics",
+  "version": "0.1.0",
+  "description": "Physical model of highlines, rope jumping, ziplines and rope access haul systems. No dependencies, Node and browser.",
+  "license": "MIT AND CC-BY-4.0",
+  "repository": { "type": "git", "url": "git+https://github.com/horigan8p/height-physics.git" },
+  "bin": { "height-physics-mcp": "mcp/server.js" },
+  "main": "dist/height-physics.js",
+  "exports": {
+    ".": { "import": "./dist/height-physics.mjs", "default": "./dist/height-physics.js" },
+    "./schema/*.json": "./schema/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "schema", "mcp", "DATA.md", "LICENSE-DATA.md"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "sync": "node tools/sync.js",
+    "build": "node tools/build.js",
+    "test": "node tools/build.js --check && node test/run.js"
+  },
+  "private": true
+}

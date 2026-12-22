@@ -1,0 +1,762 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ropeJump",
+  "title": "Rope jumping: a jump on one of seven rigs, counted in time",
+  "type": "object",
+  "description": "A jump and the failures of one part, every rope as a chain of masses in 3D.",
+  "properties": {
+    "system": {
+      "type": "string",
+      "enum": [
+        "pendulum",
+        "horizontal",
+        "inclined",
+        "block",
+        "skateblock",
+        "aBases",
+        "polish"
+      ],
+      "description": "The rig: pendulum from one anchor; horizontal or inclined bases; block system; skateblock; A-shaped bases with a spider; Polish rig with a secondary base."
+    },
+    "rig": {
+      "type": "object",
+      "description": "What differs from the default rig of the system (an exit 50 m up; defaults(\"ropeJump\", system) shows it). A name that this system does not have is an error. Everything is doubled: two equal contours, the forces given are those of one rope.",
+      "properties": {
+        "exitHeight_m": {
+          "type": "number",
+          "description": "The exit above the ground.",
+          "minimum": 7,
+          "maximum": 1000
+        },
+        "mass_kg": {
+          "type": "number",
+          "description": "The jumper with the gear.",
+          "minimum": 20,
+          "maximum": 220
+        },
+        "runUp_mps": {
+          "type": "number",
+          "description": "Speed of the run-up, for the extra jump with one.",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "baseLength_m": {
+          "type": "number",
+          "description": "Length of the bases between the anchors A and B; block and skateblock: from the upper to the lower anchor. [horizontal, inclined, block, skateblock, polish]",
+          "minimum": 0.5,
+          "maximum": 3000
+        },
+        "baseTension_kN": {
+          "type": "number",
+          "description": "Tension of one base at its upper anchor A before the jump. [horizontal, inclined, block, skateblock, aBases, polish]",
+          "minimum": 0.01,
+          "maximum": 10
+        },
+        "anchorAAboveExit_m": {
+          "type": "number",
+          "description": "Anchor A above the exit; negative: below.",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "anchorBAboveExit_m": {
+          "type": "number",
+          "description": "Horizontal bases: anchor B above the exit; negative: below. [horizontal]",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "anchorBBelowExit_m": {
+          "type": "number",
+          "description": "Anchor B below the exit. [inclined, block, skateblock, aBases, polish]",
+          "minimum": -1000,
+          "maximum": 2000
+        },
+        "exitToA_m": {
+          "type": "number",
+          "description": "From the exit to anchor A in plan (horizontally). [horizontal, inclined, block, skateblock, polish]",
+          "minimum": 0,
+          "maximum": 3000
+        },
+        "exitToB_m": {
+          "type": "number",
+          "description": "From the exit to anchor B in plan. [horizontal, inclined, block, skateblock, polish]",
+          "minimum": 0,
+          "maximum": 3000
+        },
+        "exitToAnchor_m": {
+          "type": "number",
+          "description": "Pendulum: from the exit to the anchor in plan. [pendulum]",
+          "minimum": 0,
+          "maximum": 3000
+        },
+        "base": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "description": "One base from A to B; block: the upper half-base; skateblock: its rope. [horizontal, inclined, block, skateblock, aBases, polish]",
+          "items": {
+            "type": "object",
+            "description": "A section of rope.",
+            "properties": {
+              "material": {
+                "type": "string",
+                "description": "Rope, webbing (web:…) or bungee (bun:…). An id from materials(), or the id of one of your own in `materials`."
+              },
+              "length_m": {
+                "type": "number",
+                "description": "Unloaded length. The last section may go without: it fills what is left.",
+                "minimum": 0.01,
+                "maximum": 3000
+              },
+              "bungeeLimit_pct": {
+                "type": "number",
+                "description": "Only for a bungee: the elongation at which its backup takes over.",
+                "minimum": 10,
+                "maximum": 400,
+                "default": 150
+              }
+            },
+            "required": [
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "lowerBase": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "description": "Block system: the lower half-base. [block]",
+          "items": {
+            "type": "object",
+            "description": "A section of rope.",
+            "properties": {
+              "material": {
+                "type": "string",
+                "description": "Rope, webbing (web:…) or bungee (bun:…). An id from materials(), or the id of one of your own in `materials`."
+              },
+              "length_m": {
+                "type": "number",
+                "description": "Unloaded length. The last section may go without: it fills what is left.",
+                "minimum": 0.01,
+                "maximum": 3000
+              },
+              "bungeeLimit_pct": {
+                "type": "number",
+                "description": "Only for a bungee: the elongation at which its backup takes over.",
+                "minimum": 10,
+                "maximum": 400,
+                "default": 150
+              }
+            },
+            "required": [
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "jumpRope": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "description": "One jump rope, from the rig to the jumper.",
+          "items": {
+            "type": "object",
+            "description": "A section of rope.",
+            "properties": {
+              "material": {
+                "type": "string",
+                "description": "Rope, webbing (web:…) or bungee (bun:…). An id from materials(), or the id of one of your own in `materials`."
+              },
+              "length_m": {
+                "type": "number",
+                "description": "Unloaded length.",
+                "minimum": 0.01,
+                "maximum": 3000
+              },
+              "bungeeLimit_pct": {
+                "type": "number",
+                "description": "Only for a bungee: the elongation at which its backup takes over.",
+                "minimum": 10,
+                "maximum": 400,
+                "default": 150
+              }
+            },
+            "required": [
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "upper_m": {
+          "type": "number",
+          "description": "Block: length of the upper half-base. Skateblock: how far the block hangs below the upper anchor. [block, skateblock]",
+          "minimum": 0.1,
+          "maximum": 3000
+        },
+        "knotAbovePulley": {
+          "type": "boolean",
+          "description": "Skateblock: a knot above the pulley of the block, so that the rope can be tensioned. Without it a weight holds the block and the tension is not used. [skateblock]",
+          "default": true
+        },
+        "blockWeight_kg": {
+          "type": "number",
+          "description": "Skateblock: weight added to the block. [skateblock]",
+          "minimum": 0,
+          "maximum": 200
+        },
+        "sling_m": {
+          "type": "number",
+          "description": "From the pulley to the knot of the jump rope. [inclined, skateblock]",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "attachment": {
+          "type": "string",
+          "enum": [
+            "pulley",
+            "knot",
+            "extended"
+          ],
+          "description": "How the jump rope holds to the base: a pulley, a knot, or a pulley on a knot with the extension of the jump rope through it. [horizontal, inclined, polish]"
+        },
+        "knotAt_pct": {
+          "type": "number",
+          "description": "With \"extended\": where the knot is on the base, per cent from A. Without it, across from the exit. [horizontal, inclined]",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "exitToKnot_m": {
+          "type": "number",
+          "description": "Inclined bases with \"knot\": from the exit to the knot. Without it, 0.85 of the jump rope. [inclined]",
+          "minimum": 0.1,
+          "maximum": 3000
+        },
+        "jumpExtension": {
+          "type": "object",
+          "description": "With \"extended\": the rest of the jump rope from the knot to its own anchor. [horizontal, inclined, polish]",
+          "properties": {
+            "material": {
+              "type": "string",
+              "description": "Rope. An id from materials(), or the id of one of your own in `materials`."
+            },
+            "length_m": {
+              "type": "number",
+              "description": "Its length.",
+              "minimum": 0.1,
+              "maximum": 3000
+            },
+            "angle_deg": {
+              "type": "number",
+              "description": "From the vertical: 0 straight up, 90 level.",
+              "minimum": 0,
+              "maximum": 180,
+              "default": 90
+            },
+            "planAngle_deg": {
+              "type": "number",
+              "description": "In plan from the direction A to B: 90 across the base towards the wall, -90 away. Without it the angle is found so that the knot is loaded across the base.",
+              "minimum": -180,
+              "maximum": 180
+            }
+          },
+          "required": [
+            "material",
+            "length_m"
+          ],
+          "additionalProperties": false
+        },
+        "stopper": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "description": "Inclined bases: the stopper. Without it, static rope of 1.15 of the jump rope. [inclined]",
+          "items": {
+            "type": "object",
+            "description": "A section of rope.",
+            "properties": {
+              "material": {
+                "type": "string",
+                "description": "Rope, webbing (web:…) or bungee (bun:…). An id from materials(), or the id of one of your own in `materials`."
+              },
+              "length_m": {
+                "type": "number",
+                "description": "Unloaded length. The last section may go without: it fills what is left.",
+                "minimum": 0.01,
+                "maximum": 3000
+              },
+              "bungeeLimit_pct": {
+                "type": "number",
+                "description": "Only for a bungee: the elongation at which its backup takes over.",
+                "minimum": 10,
+                "maximum": 400,
+                "default": 150
+              }
+            },
+            "required": [
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "stopperAnchorAlong_m": {
+          "type": "number",
+          "description": "Anchor of the stopper (Polish rig: anchor C of the secondary) along the base from A in plan. [inclined, polish]",
+          "minimum": -3000,
+          "maximum": 3000
+        },
+        "stopperAnchorAside_m": {
+          "type": "number",
+          "description": "The same anchor aside from the line of the base, positive towards the exit. [inclined, polish]",
+          "minimum": -3000,
+          "maximum": 3000
+        },
+        "stopperAnchorAboveExit_m": {
+          "type": "number",
+          "description": "Anchor of the stopper above the exit; negative: below. [inclined]",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "secondary": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "description": "Polish rig: one secondary base, from its anchor C to the pulley on the main base. [polish]",
+          "items": {
+            "type": "object",
+            "description": "A section of rope.",
+            "properties": {
+              "material": {
+                "type": "string",
+                "description": "Rope, webbing (web:…) or bungee (bun:…). An id from materials(), or the id of one of your own in `materials`."
+              },
+              "length_m": {
+                "type": "number",
+                "description": "Unloaded length.",
+                "minimum": 0.01,
+                "maximum": 3000
+              },
+              "bungeeLimit_pct": {
+                "type": "number",
+                "description": "Only for a bungee: the elongation at which its backup takes over.",
+                "minimum": 10,
+                "maximum": 400,
+                "default": 150
+              }
+            },
+            "required": [
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "anchorCBelowExit_m": {
+          "type": "number",
+          "description": "Polish rig: anchor C of the secondary below the exit. [polish]",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "pendulumExtension": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "description": "Pendulum: the jump rope goes on over the anchor to another one.",
+              "properties": {
+                "material": {
+                  "type": "string",
+                  "description": "Rope. An id from materials(), or the id of one of your own in `materials`."
+                },
+                "to": {
+                  "type": "string",
+                  "enum": [
+                    "ground",
+                    "exit",
+                    "angle"
+                  ],
+                  "description": "The second anchor is on the ground under the first or at the height of the exit, or else at a length and an angle.",
+                  "default": "ground"
+                },
+                "side_m": {
+                  "type": "number",
+                  "description": "ground, exit: how far aside from the plane of the jump it stands, positive to the right.",
+                  "minimum": -3000,
+                  "maximum": 3000,
+                  "default": 0
+                },
+                "length_m": {
+                  "type": "number",
+                  "description": "angle: length of the extension.",
+                  "minimum": 0.1,
+                  "maximum": 3000
+                },
+                "angle_deg": {
+                  "type": "number",
+                  "description": "angle: how far below the straight line on it goes.",
+                  "minimum": -180,
+                  "maximum": 180,
+                  "default": 0
+                }
+              },
+              "required": [
+                "material"
+              ],
+              "additionalProperties": false
+            }
+          ],
+          "description": "The jump rope goes on over the anchor. null: tied to the anchor. [pendulum]"
+        },
+        "extensionA": {
+          "type": "object",
+          "description": "The base goes on over a redirect at A. [horizontal, inclined]",
+          "properties": {
+            "material": {
+              "type": "string",
+              "description": "Rope. An id from materials(), or the id of one of your own in `materials`."
+            },
+            "length_m": {
+              "type": "number",
+              "description": "Length of the extension.",
+              "minimum": 0.1,
+              "maximum": 3000
+            },
+            "angle_deg": {
+              "type": "number",
+              "description": "How far below the straight line on it goes, degrees.",
+              "minimum": -180,
+              "maximum": 180,
+              "default": 0
+            }
+          },
+          "required": [
+            "material",
+            "length_m"
+          ],
+          "additionalProperties": false
+        },
+        "extensionB": {
+          "type": "object",
+          "description": "The base goes on over a redirect at B. [horizontal, inclined]",
+          "properties": {
+            "material": {
+              "type": "string",
+              "description": "Rope. An id from materials(), or the id of one of your own in `materials`."
+            },
+            "length_m": {
+              "type": "number",
+              "description": "Length of the extension.",
+              "minimum": 0.1,
+              "maximum": 3000
+            },
+            "angle_deg": {
+              "type": "number",
+              "description": "How far below the straight line on it goes, degrees.",
+              "minimum": -180,
+              "maximum": 180,
+              "default": 0
+            }
+          },
+          "required": [
+            "material",
+            "length_m"
+          ],
+          "additionalProperties": false
+        },
+        "extensionStopper": {
+          "type": "object",
+          "description": "The stopper goes on over a redirect at its anchor. [inclined]",
+          "properties": {
+            "material": {
+              "type": "string",
+              "description": "Rope. An id from materials(), or the id of one of your own in `materials`."
+            },
+            "length_m": {
+              "type": "number",
+              "description": "Length of the extension.",
+              "minimum": 0.1,
+              "maximum": 3000
+            },
+            "angle_deg": {
+              "type": "number",
+              "description": "How far below the straight line on it goes, degrees.",
+              "minimum": -180,
+              "maximum": 180,
+              "default": 0
+            }
+          },
+          "required": [
+            "material",
+            "length_m"
+          ],
+          "additionalProperties": false
+        },
+        "base2": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "description": "A-bases: one base of the second pair. [aBases]",
+          "items": {
+            "type": "object",
+            "description": "A section of rope.",
+            "properties": {
+              "material": {
+                "type": "string",
+                "description": "Rope, webbing (web:…) or bungee (bun:…). An id from materials(), or the id of one of your own in `materials`."
+              },
+              "length_m": {
+                "type": "number",
+                "description": "Unloaded length. The last section may go without: it fills what is left.",
+                "minimum": 0.01,
+                "maximum": 3000
+              },
+              "bungeeLimit_pct": {
+                "type": "number",
+                "description": "Only for a bungee: the elongation at which its backup takes over.",
+                "minimum": 10,
+                "maximum": 400,
+                "default": 150
+              }
+            },
+            "required": [
+              "material"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "base2Length_m": {
+          "type": "number",
+          "description": "A-bases: length of the bases of the second pair. [aBases]",
+          "minimum": 0.5,
+          "maximum": 3000
+        },
+        "base1Length_m": {
+          "type": "number",
+          "description": "A-bases: length of the bases of the first pair. [aBases]",
+          "minimum": 0.5,
+          "maximum": 3000
+        },
+        "base2Tension_kN": {
+          "type": "number",
+          "description": "A-bases: tension of a base of the second pair at its upper anchor. [aBases]",
+          "minimum": 0.01,
+          "maximum": 10
+        },
+        "anchorA1Right_m": {
+          "type": "number",
+          "description": "A-bases: upper anchor A1 to the right of the exit for one looking out from the wall. [aBases]",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "anchorA2AboveA1_m": {
+          "type": "number",
+          "description": "A-bases: A2 above A1. [aBases]",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "anchorA2RightOfA1_m": {
+          "type": "number",
+          "description": "A-bases: A2 to the right of A1. [aBases]",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "anchorB2BelowExit_m": {
+          "type": "number",
+          "description": "A-bases: lower anchor B2 below the exit (B1: anchorBBelowExit_m). [aBases]",
+          "minimum": -1000,
+          "maximum": 2000
+        },
+        "b1ToB2_m": {
+          "type": "number",
+          "description": "A-bases: between the lower anchors, straight. [aBases]",
+          "minimum": 0.1,
+          "maximum": 3000
+        },
+        "b1FromWall_m": {
+          "type": "number",
+          "description": "A-bases: B1 from the plane of the wall. [aBases]",
+          "minimum": 0,
+          "maximum": 3000
+        },
+        "b2FromWall_m": {
+          "type": "number",
+          "description": "A-bases: B2 from the plane of the wall. It follows from the rest; it only chooses between two solutions. [aBases]",
+          "minimum": 0,
+          "maximum": 3000
+        },
+        "b1Side": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right"
+          ],
+          "description": "A-bases: the side of B1 for one looking out from the wall. [aBases]"
+        },
+        "spiderSpan_m": {
+          "type": "number",
+          "description": "A-bases: how far apart the pulleys of one spider stand with the slings straight. [aBases]",
+          "minimum": 0.1,
+          "maximum": 500
+        },
+        "dynamicSpider": {
+          "type": "boolean",
+          "description": "A-bases: slings of the spider of dynamic rope; false: rigid. [aBases]",
+          "default": false
+        },
+        "jumpDirection_deg": {
+          "type": "number",
+          "description": "The jump and the wall turned in plan; plus: towards B, on a pendulum to the left of one looking out. [pendulum, horizontal, inclined, block, skateblock, polish]",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "wind_mps": {
+          "type": "number",
+          "description": "Speed of a level, steady wind.",
+          "minimum": 0,
+          "maximum": 25
+        },
+        "windDirection_deg": {
+          "type": "number",
+          "description": "Where it blows to: 0 straight out of the wall, 90 along it to the left of one looking out.",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "glideRatio": {
+          "type": "number",
+          "description": "Adds a jump with tracking at this glide ratio (0.7 without a suit, 1.1 tracking suit, 1.9 wingsuit).",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "drogueDiameter_m": {
+          "type": "number",
+          "description": "A round drag chute of this diameter on the jumper.",
+          "minimum": 0.1,
+          "maximum": 5
+        },
+        "clearance_m": {
+          "type": "number",
+          "description": "Room to the ground asked for in a normal jump. Only the remarks use it.",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "clearance_pct": {
+          "type": "number",
+          "description": "The same, per cent of the height of the exit; the larger counts.",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "clearanceFailure_m": {
+          "type": "number",
+          "description": "Room asked for after a failure.",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "clearanceFailure_pct": {
+          "type": "number",
+          "description": "The same, per cent of the height of the exit.",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "series": {
+      "type": "boolean",
+      "description": "Add the curves in time and the path of the jumper.",
+      "default": false
+    },
+    "materials": {
+      "type": "array",
+      "maxItems": 100,
+      "description": "Webbings and ropes of your own, for this calculation only; use their id wherever a material is asked for.",
+      "items": {
+        "type": "object",
+        "description": "A webbing or a rope.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Any name that is not in materials()."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "web",
+              "rope"
+            ],
+            "description": "Webbing or rope: sets the usual weight, width and hysteresis where they are not given.",
+            "default": "web"
+          },
+          "fibre": {
+            "type": "string",
+            "enum": [
+              "nylon",
+              "polyester",
+              "hmpe"
+            ],
+            "description": "Sets the hysteresis in rope jumping.",
+            "default": "nylon"
+          },
+          "dynamic": {
+            "type": "boolean",
+            "description": "A dynamic rope: more hysteresis in rope jumping.",
+            "default": false
+          },
+          "curve": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "Points [force in kN, elongation in per cent of the unloaded length] of the first loading, both rising, without 0.",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "description": "kN, then %",
+                "minimum": 0
+              }
+            }
+          },
+          "weight_g_per_m": {
+            "type": "number",
+            "description": "Weight, grams per metre.",
+            "minimum": 1,
+            "maximum": 5000
+          },
+          "width_mm": {
+            "type": "number",
+            "description": "Width of a webbing or diameter of a rope, for the wind and the air.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "strength_kN": {
+            "type": "number",
+            "description": "Breaking strength.",
+            "minimum": 0.1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "id",
+          "curve"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "lang": {
+      "type": "string",
+      "enum": [
+        "en",
+        "es",
+        "ru"
+      ],
+      "description": "Language of the texts in the answer.",
+      "default": "en"
+    }
+  },
+  "required": [
+    "system"
+  ],
+  "additionalProperties": false
+}

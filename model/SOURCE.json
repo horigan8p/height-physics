@@ -1,0 +1,185 @@
+{
+ "project": "highline-calc",
+ "commit": "a3868f3405c67699448d8c99d8a3f1be2a0da92d",
+ "commitDate": "2026-12-22T03:04:42-03:00",
+ "uncommitted": [
+  "calc/phys.js",
+  "calc/rj/engine.js",
+  "calc/rj/lang/en.contact.json",
+  "calc/rj/lang/en.data.json",
+  "calc/rj/lang/en.mob.json",
+  "calc/rj/lang/en.ui.json",
+  "calc/rj/lang/es.contact.json",
+  "calc/rj/lang/es.data.json",
+  "calc/rj/lang/es.mob.json",
+  "calc/rj/lang/es.ui.json",
+  "calc/rj/rig.js",
+  "calc/rj/tests/unit.js",
+  "calc/src/app.js",
+  "calc/zip/model.js",
+  "calc/rj/studies/track_gps.js"
+ ],
+ "synced": "2026-12-22",
+ "files": {
+  "phys.js": {
+   "from": [
+    "calc/phys.js"
+   ],
+   "how": "copied byte for byte",
+   "sha256": "a37c5e4243926bab99adc897fb9e434c0f40133ca6eee8412cc5b219f294e668"
+  },
+  "engine.js": {
+   "from": [
+    "calc/engine.js"
+   ],
+   "how": "copied byte for byte",
+   "sha256": "67bc8ec13912040101c343c2181c9a7fdbf1c61cc98ae8166d2cd5a7b99965bd"
+  },
+  "reference.json": {
+   "from": [
+    "calc/reference.json"
+   ],
+   "how": "copied byte for byte",
+   "sha256": "caf395f19fc1250f734274a97c66f298d1c72edfa248bdffe839fe3815f721b3"
+  },
+  "rj/materials.js": {
+   "from": [
+    "calc/rj/materials.js"
+   ],
+   "how": "copied byte for byte",
+   "sha256": "3ca53abc096e9dbc9177de9b5e578d0ae83477dc602e83b5cdde3a8bbb6b1fee"
+  },
+  "rj/engine.js": {
+   "from": [
+    "calc/rj/engine.js"
+   ],
+   "how": "copied byte for byte",
+   "sha256": "aa4c99a7235746ae6d241292efb9d7c07015fe58012fc3ef293cb3cb3a090fe8"
+  },
+  "rj/rig.js": {
+   "from": [
+    "calc/rj/rig.js"
+   ],
+   "how": "copied byte for byte",
+   "sha256": "a3ee75024f68ae50de26566963bdfdec81b37aed94ed1dace392e109dd16e72a"
+  },
+  "rj/lang.js": {
+   "from": [
+    "calc/rj/lang.js"
+   ],
+   "how": "copied byte for byte",
+   "sha256": "26a3912d03834692912820024ba9e5118465e6fa85e9f4deee26f80ed92ac7f0"
+  },
+  "rj/tests/unit.js": {
+   "from": [
+    "calc/rj/tests/unit.js"
+   ],
+   "how": "copied byte for byte",
+   "sha256": "d825de795d2221e4b70a102a93e268cd62b40a9627fda83d7a4861956118f70a"
+  },
+  "zip/engine.js": {
+   "from": [
+    "calc/zip/engine.js"
+   ],
+   "how": "copied byte for byte",
+   "sha256": "59b0e990fd910661cc7640e99069064211eee4fa33c89f42678851081d3e600a"
+  },
+  "zip/model.js": {
+   "from": [
+    "calc/zip/model.js"
+   ],
+   "how": "copied byte for byte",
+   "sha256": "a7db7cf27d14520a56d43d16552691b6d9fffdb0fcfd1576cda77bbdaf54b893"
+  },
+  "zip/tests/unit.js": {
+   "from": [
+    "calc/zip/tests/unit.js"
+   ],
+   "how": "copied byte for byte",
+   "sha256": "a841d49e1566c73048f981142155f581a6369c2477f4a33357d75ff4463b8cef"
+  },
+  "ind/engine.js": {
+   "from": [
+    "calc/ind/engine.js"
+   ],
+   "how": "copied byte for byte",
+   "sha256": "22915a087173c88f920dc2c5706a5949042952c9ee1604c7ef20c5824a88e70a"
+  },
+  "ind/tests/unit.js": {
+   "from": [
+    "calc/ind/tests/unit.js"
+   ],
+   "how": "copied byte for byte",
+   "sha256": "e03ab2d905c2841e6858123ceb70532793cf2f3db6ca2984dc2b4be22763931c"
+  },
+  "rj/studies/track_gps.js": {
+   "from": [
+    "calc/rj/studies/track_gps.js"
+   ],
+   "how": "copied, without the numbers of the single GPS records",
+   "sha256": "2fbcb85aa71c2e9dca4894b46f4548a4b9ff3875791b88ca27d643c690ad1409"
+  },
+  "highline.js": {
+   "from": [
+    "calc/src/app.js"
+   ],
+   "how": "declarations taken out unchanged",
+   "sha256": "bfc4344f5c97468f2ac7d69c6ea22473d6378fb5bdf2eabbf90b77ea670d5470"
+  },
+  "data.json": {
+   "from": [
+    "calc/db.py",
+    "calc/build.py",
+    "calc/model.py",
+    "calc/equiv.py",
+    "calc/averaged.py",
+    "calc/tubular.py"
+   ],
+   "how": "built by calc/build.py, read from calculadora.html; without the catalogue of single webbings and ropes",
+   "sha256": "16647cebc0dd5eb81bd982c62440422ff967c64000a5c037717de63da80cae73"
+  },
+  "averages.json": {
+   "from": [
+    "calc/db.py",
+    "calc/build.py"
+   ],
+   "how": "medians by fibre, made by tools/sync.js from the catalogue in calculadora.html; at4: least and greatest elongation of the models at 4 kN",
+   "sha256": "992ffd6530448ee35180e72d0b2825918e8599e8af12594536704bd637a51376"
+  },
+  "text.json": {
+   "from": [
+    "calc/rj/lang/en.cmp.json",
+    "calc/rj/lang/en.contact.json",
+    "calc/rj/lang/en.data.json",
+    "calc/rj/lang/en.ind.json",
+    "calc/rj/lang/en.json",
+    "calc/rj/lang/en.mob.json",
+    "calc/rj/lang/en.rig.json",
+    "calc/rj/lang/en.scene.json",
+    "calc/rj/lang/en.ui.json",
+    "calc/rj/lang/en.zip.json",
+    "calc/rj/lang/es.cmp.json",
+    "calc/rj/lang/es.contact.json",
+    "calc/rj/lang/es.data.json",
+    "calc/rj/lang/es.ind.json",
+    "calc/rj/lang/es.json",
+    "calc/rj/lang/es.mob.json",
+    "calc/rj/lang/es.rig.json",
+    "calc/rj/lang/es.scene.json",
+    "calc/rj/lang/es.ui.json",
+    "calc/rj/lang/es.zip.json"
+   ],
+   "how": "only the texts of the engines",
+   "sha256": "9a85538eddd346d138199193cf7e3c7de85c39ea3af4eac904f574f45677d9d1"
+  },
+  "fixtures.json": {
+   "from": [
+    "calc/src/app.js",
+    "calc/engine.js",
+    "calc/phys.js"
+   ],
+   "how": "results of calculadora.html",
+   "sha256": "99816049b3c7a610abe383d18bf49730ad0a89932aa97cc30f5a9a47313a0591"
+  }
+ }
+}

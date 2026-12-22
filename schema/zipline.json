@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zipline",
+  "title": "Zipline: a ride along a cable or two ropes",
+  "type": "object",
+  "description": "The ride of the lightest, the given and the heaviest person.",
+  "properties": {
+    "span_m": {
+      "type": "number",
+      "description": "Horizontal distance between the anchors.",
+      "minimum": 10,
+      "maximum": 3000,
+      "default": 150
+    },
+    "startHeight_m": {
+      "type": "number",
+      "description": "The upper anchor above the ground there.",
+      "minimum": 1,
+      "maximum": 1500,
+      "default": 17
+    },
+    "endHeight_m": {
+      "type": "number",
+      "description": "The lower anchor above the ground there.",
+      "minimum": 0.5,
+      "maximum": 1000,
+      "default": 4
+    },
+    "groundDrop_m": {
+      "type": "number",
+      "description": "The ground at the start above the ground at the end.",
+      "minimum": -500,
+      "maximum": 1500,
+      "default": 0
+    },
+    "hollow_m": {
+      "type": "number",
+      "description": "How deep the ground lies in the middle under the straight line between its ends; negative: a hill.",
+      "minimum": -200,
+      "maximum": 1000,
+      "default": 8
+    },
+    "cable": {
+      "type": "string",
+      "enum": [
+        "steel10",
+        "steel12",
+        "static",
+        "superstatic"
+      ],
+      "description": "steel10, steel12: one steel cable 6x19; static, superstatic: two equal ropes of 10-11 mm and 9 mm, each with its trolley.",
+      "default": "steel12"
+    },
+    "tension_kN": {
+      "type": "number",
+      "description": "Tension of the empty cable (of each rope) at the upper anchor.",
+      "minimum": 0.2,
+      "maximum": 200,
+      "default": 2
+    },
+    "mass_kg": {
+      "type": "number",
+      "description": "The person.",
+      "minimum": 20,
+      "maximum": 200,
+      "default": 80
+    },
+    "massMin_kg": {
+      "type": "number",
+      "description": "The lightest person who will ride.",
+      "minimum": 20,
+      "maximum": 200,
+      "default": 40
+    },
+    "massMax_kg": {
+      "type": "number",
+      "description": "The heaviest one.",
+      "minimum": 20,
+      "maximum": 200,
+      "default": 120
+    },
+    "pose": {
+      "type": "string",
+      "enum": [
+        "sit",
+        "tuck",
+        "prone",
+        "star"
+      ],
+      "description": "Pose of the body, sets the drag.",
+      "default": "sit"
+    },
+    "headwind_mps": {
+      "type": "number",
+      "description": "Headwind; negative: from behind.",
+      "minimum": -20,
+      "maximum": 20,
+      "default": 0
+    },
+    "lanyard_m": {
+      "type": "number",
+      "description": "From the cable to the harness.",
+      "minimum": 0.1,
+      "maximum": 5,
+      "default": 0.5
+    },
+    "trolley": {
+      "type": "string",
+      "enum": [
+        "small",
+        "trac",
+        "big",
+        "own"
+      ],
+      "description": "small: Petzl Tandem Speed; trac: Petzl TRAC; big: carriage with 100 mm wheels; own: the four numbers below.",
+      "default": "trac"
+    },
+    "trolleyMass_kg": {
+      "type": "number",
+      "description": "Mass of the trolley.",
+      "minimum": 0.1,
+      "maximum": 30
+    },
+    "rolling_pct": {
+      "type": "number",
+      "description": "Rolling resistance, per cent of the force on the trolley.",
+      "minimum": 0.1,
+      "maximum": 15
+    },
+    "trolleyMaxSpeed_kmh": {
+      "type": "number",
+      "description": "Greatest speed allowed for it.",
+      "minimum": 10,
+      "maximum": 250
+    },
+    "trolleyLoad_kN": {
+      "type": "number",
+      "description": "Its working load.",
+      "minimum": 0.5,
+      "maximum": 100
+    },
+    "brake": {
+      "type": "string",
+      "enum": [
+        "none",
+        "magnet",
+        "spring",
+        "friction"
+      ],
+      "description": "Brake at the end.",
+      "default": "magnet"
+    },
+    "brakeStart_m": {
+      "type": "number",
+      "description": "From the start of the brake to the end of the line.",
+      "minimum": 2,
+      "maximum": 200,
+      "default": 27
+    },
+    "brakeTravel_m": {
+      "type": "number",
+      "description": "Travel of the brake.",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 25
+    },
+    "brakeStrength": {
+      "type": "number",
+      "description": "magnet: N per m/s; spring: N/m; friction: N. Without it: so strong that the heaviest rider uses 85 % of the travel.",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "clearance_m": {
+      "type": "number",
+      "description": "Room asked for under the feet. This and the next three are used only by the remarks and the safety factor.",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 1
+    },
+    "safetyFactor": {
+      "type": "number",
+      "description": "Asked for: strength with its ends over the greatest tension.",
+      "minimum": 1,
+      "maximum": 20,
+      "default": 5
+    },
+    "endStrength_pct": {
+      "type": "number",
+      "description": "What is left of the strength where the cable is fixed; 80 for steel, 65 for a rope with a knot.",
+      "minimum": 20,
+      "maximum": 100
+    },
+    "maxBraking_g": {
+      "type": "number",
+      "description": "Greatest braking asked for.",
+      "minimum": 0.2,
+      "maximum": 6,
+      "default": 2.5
+    },
+    "lang": {
+      "type": "string",
+      "enum": [
+        "en",
+        "es",
+        "ru"
+      ],
+      "description": "Language of the texts in the answer.",
+      "default": "en"
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

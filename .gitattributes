@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# copied byte for byte from the source project: the hashes in model/SOURCE.json must keep matching
+model/** -text
+dist/** -text

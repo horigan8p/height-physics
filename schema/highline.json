@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "highline",
+  "title": "Highline: person standing, leash fall, broken main",
+  "type": "object",
+  "description": "Loads and depths on a highline with main and backup.",
+  "properties": {
+    "tension_kN": {
+      "type": "number",
+      "description": "Tension of the empty line at the anchor.",
+      "minimum": 0,
+      "maximum": 15
+    },
+    "mass_kg": {
+      "type": "number",
+      "description": "The person with the gear.",
+      "minimum": 20,
+      "maximum": 250,
+      "default": 80
+    },
+    "position_pct": {
+      "type": "number",
+      "description": "Where the person is, per cent of the span from anchor A.",
+      "minimum": 1,
+      "maximum": 99,
+      "default": 50
+    },
+    "bounce_m": {
+      "type": "number",
+      "description": "Height of the whole swing of a bounce. A fall from its top starts half of it above the standing position.",
+      "minimum": 0,
+      "maximum": 10,
+      "default": 1
+    },
+    "dynamicLeash": {
+      "type": "boolean",
+      "description": "Leash of dynamic rope (1.5 m). false: does not stretch.",
+      "default": true
+    },
+    "segments": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "description": "From anchor A to anchor B. At the joints main and backup are connected. A shock absorber is a segment of its own. Together 3 to 5000 m.",
+      "items": {
+        "type": "object",
+        "description": "A segment.",
+        "properties": {
+          "length_m": {
+            "type": "number",
+            "description": "Its length along the line.",
+            "minimum": 0.01,
+            "maximum": 5000
+          },
+          "main": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Webbing, rope or shock absorber. An id from materials(), or the id of one of your own in `materials`."
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 20,
+                "description": "Main made of several pieces one after another, from anchor A; joined only to each other. No shock absorbers.",
+                "items": {
+                  "type": "object",
+                  "description": "A piece.",
+                  "properties": {
+                    "material": {
+                      "type": "string",
+                      "description": "Webbing. An id from materials(), or the id of one of your own in `materials`."
+                    },
+                    "length_m": {
+                      "type": "number",
+                      "description": "Unloaded length. Only the shares of the pieces count: they are fitted to the length of the segment.",
+                      "minimum": 0.01,
+                      "maximum": 5000
+                    }
+                  },
+                  "required": [
+                    "material",
+                    "length_m"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ],
+            "description": "The main."
+          },
+          "backup": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Webbing or rope, \"same\" as the main (the default; under a main of pieces, its first piece) or \"none\". An id from materials(), or the id of one of your own in `materials`."
+              },
+              {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 20,
+                "description": "Backup made of several pieces one after another, from anchor A; joined only to each other. No shock absorbers.",
+                "items": {
+                  "type": "object",
+                  "description": "A piece.",
+                  "properties": {
+                    "material": {
+                      "type": "string",
+                      "description": "Webbing. An id from materials(), or the id of one of your own in `materials`."
+                    },
+                    "length_m": {
+                      "type": "number",
+                      "description": "Unloaded length. Only the shares of the pieces count: they are fitted to the length of the segment.",
+                      "minimum": 0.01,
+                      "maximum": 5000
+                    }
+                  },
+                  "required": [
+                    "material",
+                    "length_m"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ],
+            "description": "The backup.",
+            "default": "same"
+          },
+          "backupExtra_pct": {
+            "type": "number",
+            "description": "How much longer the backup is than the main, per cent.",
+            "minimum": 0,
+            "maximum": 400,
+            "default": 8
+          }
+        },
+        "required": [
+          "length_m",
+          "main"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "materials": {
+      "type": "array",
+      "maxItems": 100,
+      "description": "Webbings and ropes of your own, for this calculation only; use their id wherever a material is asked for.",
+      "items": {
+        "type": "object",
+        "description": "A webbing or a rope.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Any name that is not in materials()."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "web",
+              "rope"
+            ],
+            "description": "Webbing or rope: sets the usual weight, width and hysteresis where they are not given.",
+            "default": "web"
+          },
+          "fibre": {
+            "type": "string",
+            "enum": [
+              "nylon",
+              "polyester",
+              "hmpe"
+            ],
+            "description": "Sets the hysteresis in rope jumping.",
+            "default": "nylon"
+          },
+          "dynamic": {
+            "type": "boolean",
+            "description": "A dynamic rope: more hysteresis in rope jumping.",
+            "default": false
+          },
+          "curve": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "Points [force in kN, elongation in per cent of the unloaded length] of the first loading, both rising, without 0.",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "description": "kN, then %",
+                "minimum": 0
+              }
+            }
+          },
+          "weight_g_per_m": {
+            "type": "number",
+            "description": "Weight, grams per metre.",
+            "minimum": 1,
+            "maximum": 5000
+          },
+          "width_mm": {
+            "type": "number",
+            "description": "Width of a webbing or diameter of a rope, for the wind and the air.",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "strength_kN": {
+            "type": "number",
+            "description": "Breaking strength.",
+            "minimum": 0.1,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "id",
+          "curve"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "lang": {
+      "type": "string",
+      "enum": [
+        "en",
+        "es",
+        "ru"
+      ],
+      "description": "Language of the texts in the answer.",
+      "default": "en"
+    }
+  },
+  "required": [
+    "tension_kN",
+    "segments"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,188 @@
+{
+ "written": "2026-12-20",
+ "tolerance": {
+  "G": 0.02,
+  "onset": 0.15,
+  "ff": 0.3,
+  "low": 0.5,
+  "base": 0.05,
+  "jump": 0.05,
+  "stop": 0.05,
+  "sec": 0.05,
+  "leash": 0.01,
+  "anchor": 0.01,
+  "sag": 0.05
+ },
+ "values": {
+  "hl 50 m nylon 1,5 kN": {
+   "leash": 2.2183,
+   "anchor": 4.0755,
+   "sag": 7.17
+  },
+  "hl 50 m nylon 1,5 kN, main cut": {
+   "leash": 4.2733,
+   "anchor": 4.6002,
+   "sag": 13.24
+  },
+  "hl 100 m polyester 2 kN, dynamic leash": {
+   "leash": 1.8855,
+   "anchor": 4.3656,
+   "sag": 11.423
+  },
+  "hl 100 m polyester 2 kN, dynamic leash, main cut": {
+   "leash": 3.2784,
+   "anchor": 5.1154,
+   "sag": 17.85
+  },
+  "hl 500 m Dyneema 1 kN": {
+   "leash": 1.5764,
+   "anchor": 4.0466,
+   "sag": 46.324
+  },
+  "hl 500 m Dyneema 1 kN, main cut": {
+   "leash": 2.371,
+   "anchor": 4.5495,
+   "sag": 74.778
+  },
+  "rj p normal": {
+   "G": 4.491,
+   "onset": 5.49,
+   "ff": 18.11,
+   "low": 39.1,
+   "base": 0,
+   "jump": 1.968,
+   "stop": 0,
+   "sec": 0
+  },
+  "rj p one": {
+   "G": 3.992,
+   "onset": 3.73,
+   "ff": 18.72,
+   "low": 42.02,
+   "base": 0,
+   "jump": 3.291,
+   "stop": 0,
+   "sec": 0
+  },
+  "rj h normal": {
+   "G": 3.645,
+   "onset": 3.64,
+   "ff": 10.17,
+   "low": 36.24,
+   "base": 3.122,
+   "jump": 1.519,
+   "stop": 0,
+   "sec": 0
+  },
+  "rj h one": {
+   "G": 3.648,
+   "onset": 2.8,
+   "ff": 11.13,
+   "low": 42.1,
+   "base": 4.873,
+   "jump": 2.945,
+   "stop": 0,
+   "sec": 0
+  },
+  "rj i normal": {
+   "G": 3.227,
+   "onset": 3.78,
+   "ff": 14.76,
+   "low": 38.03,
+   "base": 3.13,
+   "jump": 1.351,
+   "stop": 1.071,
+   "sec": 0
+  },
+  "rj i one": {
+   "G": 3.169,
+   "onset": 2.05,
+   "ff": 15.22,
+   "low": 41.86,
+   "base": 4.278,
+   "jump": 2.551,
+   "stop": 1.395,
+   "sec": 0
+  },
+  "rj b normal": {
+   "G": 4.328,
+   "onset": 4.38,
+   "ff": 18.47,
+   "low": 34.42,
+   "base": 2.814,
+   "jump": 1.759,
+   "stop": 1.585,
+   "sec": 0
+  },
+  "rj b one": {
+   "G": 3.334,
+   "onset": 2.2,
+   "ff": 18.58,
+   "low": 42.1,
+   "base": 4.721,
+   "jump": 2.688,
+   "stop": 2.632,
+   "sec": 0
+  },
+  "rj s normal": {
+   "G": 4.332,
+   "onset": 4.43,
+   "ff": 13.6,
+   "low": 37.14,
+   "base": 2.529,
+   "jump": 1.846,
+   "stop": 0,
+   "sec": 0
+  },
+  "rj s one": {
+   "G": 4.524,
+   "onset": 3.58,
+   "ff": 14.33,
+   "low": 42.38,
+   "base": 3.326,
+   "jump": 3.689,
+   "stop": 0,
+   "sec": 0
+  },
+  "rj a normal": {
+   "G": 3.866,
+   "onset": 3.33,
+   "ff": 19.08,
+   "low": 39.26,
+   "base": 2.52,
+   "jump": 1.557,
+   "stop": 0,
+   "sec": 0
+  },
+  "rj a b1": {
+   "G": 3.831,
+   "onset": 3.32,
+   "ff": 19.48,
+   "low": 41.95,
+   "base": 3.543,
+   "jump": 1.541,
+   "stop": 0,
+   "sec": 0
+  },
+  "rj pl normal": {
+   "G": 4.2,
+   "onset": 4.59,
+   "ff": 24.58,
+   "low": 36.68,
+   "base": 2.493,
+   "jump": 1.762,
+   "stop": 0,
+   "sec": 1.44
+  },
+  "rj pl one": {
+   "G": 3.71,
+   "onset": 3.54,
+   "ff": 24.58,
+   "low": 42.19,
+   "base": 3.516,
+   "jump": 2.95,
+   "stop": 0,
+   "sec": 2.004
+  }
+ }
+}
