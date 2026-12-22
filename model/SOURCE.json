@@ -1,24 +1,13 @@
 {
  "project": "highline-calc",
- "commit": "a3868f3405c67699448d8c99d8a3f1be2a0da92d",
- "commitDate": "2026-12-22T03:04:42-03:00",
- "uncommitted": [
-  "calc/phys.js",
-  "calc/rj/engine.js",
-  "calc/rj/lang/en.contact.json",
-  "calc/rj/lang/en.data.json",
-  "calc/rj/lang/en.mob.json",
-  "calc/rj/lang/en.ui.json",
-  "calc/rj/lang/es.contact.json",
-  "calc/rj/lang/es.data.json",
-  "calc/rj/lang/es.mob.json",
-  "calc/rj/lang/es.ui.json",
-  "calc/rj/rig.js",
-  "calc/rj/tests/unit.js",
-  "calc/src/app.js",
-  "calc/zip/model.js",
-  "calc/rj/studies/track_gps.js"
- ],
+ "physics": {
+  "version": "0.1.0",
+  "print": "f5c98a964a39",
+  "numbers": "cd0bc7c4f503"
+ },
+ "commit": "539c13ce9e43d7025ccc10a7e6fe63dccbe8b39d",
+ "commitDate": "2026-12-22T16:30:36-03:00",
+ "uncommitted": [],
  "synced": "2026-12-22",
  "files": {
   "phys.js": {
@@ -40,7 +29,7 @@
     "calc/reference.json"
    ],
    "how": "copied byte for byte",
-   "sha256": "caf395f19fc1250f734274a97c66f298d1c72edfa248bdffe839fe3815f721b3"
+   "sha256": "87bd6093d57bed3f2c3c9c0120ad8d0dde6419283345f04541a4dc0df04d734b"
   },
   "rj/materials.js": {
    "from": [

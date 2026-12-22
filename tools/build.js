@@ -7,6 +7,7 @@ const fs = require("fs"), path = require("path"), crypto = require("crypto"), RO
 const say = m => { bad++; console.log("OLD ", m); };
 const S = JSON.parse(fs.readFileSync(path.join(ROOT, "model/SOURCE.json"), "utf8"));
 for (const [f, { sha256 }] of Object.entries(S.files)) if (crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, "model", f))).digest("hex") !== sha256) { console.log(`CHANGED BY HAND  model/${f}`); process.exit(1); }
+if (JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version !== S.physics.version) { console.log(`package.json is not of the physics ${S.physics.version}: node tools/sync.js`); process.exit(1); }
 const mods = new Map(), key = f => path.relative(ROOT, f).replace(/\\/g, "/");
 (function add(file) {
   const id = key(file); if (mods.has(id)) return; let src = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n"); const map = {}; mods.set(id, null);
