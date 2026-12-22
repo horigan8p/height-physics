@@ -932,7 +932,7 @@ const RJ = (() => {
       id: sc.id, name: sc.name, what: sc.what, normal: !!sc.normal,
       G: r.peakG, onset: r.onset, steep: r.steepest, freeFall: r.freeFall, taut: r.taut, tPeak: r.tPeak,
       low: -r.lowZ, clear: r.clearance, lowAt: r.lowAt, tLow: r.tLow,
-      ropes, anchors: Object.fromEntries(Object.entries(r.anchors).map(([k, v]) => [k, v / 1000])), pulley: r.pulley / 1000, ...(r.pulleyA ? { pulleyA: r.pulleyA / 1000, pulleyP: r.pulleyP / 1000 } : {}),
+      ropes, anchors: Object.fromEntries(Object.entries(r.anchors).map(([k, v]) => [k, v / 1000])), pulley: r.pulley / 1000, ...(r.pulleyA ? { pulleyA: r.pulleyA / 1000, pulleyP: r.pulleyP / 1000 } : {}), ...(r.pulleyQ ? { pulleyQ: r.pulleyQ / 1000, pulleyR: r.pulleyR / 1000 } : {}),
       wall: r.wallMin, wallV: r.wallV, wallT: r.wallT,
       series: r.series, frames: r.frames, rest: r.rest, ms: r.ms, blowup: !!r.blowup, knots: Math.min(Infinity, ...r.knots), knotsRest: Math.min(Infinity, ...r.knotsRest),
       kN: r.peakG * m * G / 1000, t1: r.t1, bungee: r.bungee || {},

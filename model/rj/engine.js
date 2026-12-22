@@ -495,18 +495,19 @@ const RJE = (() => {
         const sl = { a: c1, b: c2, node: Q, mu, moved: 0, pulley: true, redirect: false, free: true }, sr = { a: d1, b: d2, node: R, mu, moved: 0, pulley: true, redirect: false, free: true, rq: Q, fixed: !!ct.knot };
         S.sliders.push(sl, sr);
         const jl = ct.jump.tramos.reduce((a, t) => a + t.len, 0), hj = Math.max(1, Math.min(2, jl / 25)) * h0;
+        let FJ = null;
         if (ct.jext) {
           /* the extension of the jump rope from the knot on the secondary, as on a base (below): one rope over the pulley at R to the anchor J */
           const e = ct.jext.tramos[0], lenE = dist(ct.jext.far, pl.R), jp = ct.jump.tramos.map(t => mk(t, t.len));
           const same = e.mat === ct.jump.tramos[0].mat && !e.back && !ct.jump.tramos[0].back, lead = same ? 0 : 0.5;
-          const FJ = node(S, P(ct.jext.far), true, 0);
+          FJ = node(S, P(ct.jext.far), true, 0);
           jp[0] = { ...jp[0], l0: Math.max(0.2, jp[0].l0 - lead) };
           const all = [{ l0: lenE + lead, mat: e.mat, back: e.back || null, ratio: e.ratio || 1, tramo: same ? jp[0].tramo : ++id }, ...jp];
           const [p1, p2] = cut(all, [lenE]);
           const e1 = chain(S, "extJ", ci, "extJ", FJ, R, p1, Math.max(hj, Math.min(3, lenE / 25) * h0)), e2 = chain(S, "jump", ci, "jump", R, Hn, p2, hj);
           S.sliders.push({ a: e1, b: e2, node: R, mu: ct.jext.mu, moved: 0, pulley: false, redirect: true, fixed: false });
         } else chain(S, "jump", ci, "jump", R, Hn, ct.jump.tramos.map(t => mk(t, t.len)), hj);
-        S.contours.push({ A, B, P: Q, R, RA: null, RB: null, FA: null, FB: null, S: C, SF: null, T0, chains: S.chains.filter(c => c.contour === ci), slider: sl, polish: true, dir: unitOf(pl.B.map((v, k) => v - pl.A[k])) });
+        S.contours.push({ A, B, P: Q, R, RA: null, RB: null, FA: null, FB: null, S: C, SF: null, FJ, T0, chains: S.chains.filter(c => c.contour === ci), slider: sl, polish: true, dir: unitOf(pl.B.map((v, k) => v - pl.A[k])) });
         return;
       }
       const b = ct.base, T0 = (b.T0 || 1) * 1000;
@@ -915,7 +916,9 @@ const RJE = (() => {
           if (c.nodes[0] === P) { const e = c.els[0]; px += e.T * e.ux; py += e.T * e.uy; pz += e.T * e.uz; }
           if (c.nodes[c.nodes.length - 1] === P) { const e = c.els[c.els.length - 1]; px -= e.T * e.ux; py -= e.T * e.uy; pz -= e.T * e.uz; }
         }
-        r.pulley = Math.max(r.pulley, Math.hypot(px, py, pz));
+        const F = Math.hypot(px, py, pz); r.pulley = Math.max(r.pulley, F);
+        /* the Polish rig has two, each with its own load, for the dynamometer standing on one of them (22.12.2026) */
+        if (ct.polish) { const k = P === ct.R ? "pulleyR" : "pulleyQ"; r[k] = Math.max(r[k] || 0, F); }
       }
       /* step */
       const { x, y, z, vx, vy, vz, fx, fy, fz, inv } = S;

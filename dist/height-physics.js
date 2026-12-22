@@ -1,4 +1,4 @@
-/* height-physics 0.1.0. Built by tools/build.js, not edited by hand. An estimate, not a safety device.
+/* height-physics 0.1.1. Built by tools/build.js, not edited by hand. An estimate, not a safety device.
    https://github.com/horigan8p/height-physics. MIT licence, copyright (c) 2026 horigan8p; the data: CC BY 4.0. */
 (function (root, make) { if (typeof module === "object" && module.exports) module.exports = make(); else root.HeightPhysics = make(); })(typeof self !== "undefined" ? self : this, function () {
 "use strict";
@@ -662,18 +662,19 @@ const RJE = (() => {
         const sl = { a: c1, b: c2, node: Q, mu, moved: 0, pulley: true, redirect: false, free: true }, sr = { a: d1, b: d2, node: R, mu, moved: 0, pulley: true, redirect: false, free: true, rq: Q, fixed: !!ct.knot };
         S.sliders.push(sl, sr);
         const jl = ct.jump.tramos.reduce((a, t) => a + t.len, 0), hj = Math.max(1, Math.min(2, jl / 25)) * h0;
+        let FJ = null;
         if (ct.jext) {
           /* the extension of the jump rope from the knot on the secondary, as on a base (below): one rope over the pulley at R to the anchor J */
           const e = ct.jext.tramos[0], lenE = dist(ct.jext.far, pl.R), jp = ct.jump.tramos.map(t => mk(t, t.len));
           const same = e.mat === ct.jump.tramos[0].mat && !e.back && !ct.jump.tramos[0].back, lead = same ? 0 : 0.5;
-          const FJ = node(S, P(ct.jext.far), true, 0);
+          FJ = node(S, P(ct.jext.far), true, 0);
           jp[0] = { ...jp[0], l0: Math.max(0.2, jp[0].l0 - lead) };
           const all = [{ l0: lenE + lead, mat: e.mat, back: e.back || null, ratio: e.ratio || 1, tramo: same ? jp[0].tramo : ++id }, ...jp];
           const [p1, p2] = cut(all, [lenE]);
           const e1 = chain(S, "extJ", ci, "extJ", FJ, R, p1, Math.max(hj, Math.min(3, lenE / 25) * h0)), e2 = chain(S, "jump", ci, "jump", R, Hn, p2, hj);
           S.sliders.push({ a: e1, b: e2, node: R, mu: ct.jext.mu, moved: 0, pulley: false, redirect: true, fixed: false });
         } else chain(S, "jump", ci, "jump", R, Hn, ct.jump.tramos.map(t => mk(t, t.len)), hj);
-        S.contours.push({ A, B, P: Q, R, RA: null, RB: null, FA: null, FB: null, S: C, SF: null, T0, chains: S.chains.filter(c => c.contour === ci), slider: sl, polish: true, dir: unitOf(pl.B.map((v, k) => v - pl.A[k])) });
+        S.contours.push({ A, B, P: Q, R, RA: null, RB: null, FA: null, FB: null, S: C, SF: null, FJ, T0, chains: S.chains.filter(c => c.contour === ci), slider: sl, polish: true, dir: unitOf(pl.B.map((v, k) => v - pl.A[k])) });
         return;
       }
       const b = ct.base, T0 = (b.T0 || 1) * 1000;
@@ -1082,7 +1083,9 @@ const RJE = (() => {
           if (c.nodes[0] === P) { const e = c.els[0]; px += e.T * e.ux; py += e.T * e.uy; pz += e.T * e.uz; }
           if (c.nodes[c.nodes.length - 1] === P) { const e = c.els[c.els.length - 1]; px -= e.T * e.ux; py -= e.T * e.uy; pz -= e.T * e.uz; }
         }
-        r.pulley = Math.max(r.pulley, Math.hypot(px, py, pz));
+        const F = Math.hypot(px, py, pz); r.pulley = Math.max(r.pulley, F);
+        /* the Polish rig has two, each with its own load, for the dynamometer standing on one of them (22.12.2026) */
+        if (ct.polish) { const k = P === ct.R ? "pulleyR" : "pulleyQ"; r[k] = Math.max(r[k] || 0, F); }
       }
       /* step */
       const { x, y, z, vx, vy, vz, fx, fy, fz, inv } = S;
@@ -2111,7 +2114,7 @@ const RJ = (() => {
       id: sc.id, name: sc.name, what: sc.what, normal: !!sc.normal,
       G: r.peakG, onset: r.onset, steep: r.steepest, freeFall: r.freeFall, taut: r.taut, tPeak: r.tPeak,
       low: -r.lowZ, clear: r.clearance, lowAt: r.lowAt, tLow: r.tLow,
-      ropes, anchors: Object.fromEntries(Object.entries(r.anchors).map(([k, v]) => [k, v / 1000])), pulley: r.pulley / 1000, ...(r.pulleyA ? { pulleyA: r.pulleyA / 1000, pulleyP: r.pulleyP / 1000 } : {}),
+      ropes, anchors: Object.fromEntries(Object.entries(r.anchors).map(([k, v]) => [k, v / 1000])), pulley: r.pulley / 1000, ...(r.pulleyA ? { pulleyA: r.pulleyA / 1000, pulleyP: r.pulleyP / 1000 } : {}), ...(r.pulleyQ ? { pulleyQ: r.pulleyQ / 1000, pulleyR: r.pulleyR / 1000 } : {}),
       wall: r.wallMin, wallV: r.wallV, wallT: r.wallT,
       series: r.series, frames: r.frames, rest: r.rest, ms: r.ms, blowup: !!r.blowup, knots: Math.min(Infinity, ...r.knots), knotsRest: Math.min(Infinity, ...r.knotsRest),
       kN: r.peakG * m * G / 1000, t1: r.t1, bungee: r.bungee || {},
@@ -4894,10 +4897,10 @@ module.exports = { materials, hlKey, rjKey, extras, extraOf, check, entry };
 module.exports = {"nylon":{"m":"PA","k":"","models":22,"makers":5,"at4":[0.0524,0.171],"p":[[1,0.0286],[2,0.0493],[3,0.0698],[4,0.08945],[5,0.10595],[6,0.11915],[8,0.14265],[10,0.1598],[12,0.1728]],"w":54,"s":26.3,"d":25},"polyester":{"m":"PES","k":"","models":22,"makers":3,"at4":[0.011,0.055],"p":[[1,0.00835],[2,0.01535],[3,0.0214],[4,0.0275],[5,0.0325],[6,0.0388],[8,0.0508],[10,0.0648],[12,0.0768]],"w":54,"s":28,"d":25},"nylonPolyester":{"m":"PES+PA","k":"","models":3,"makers":2,"at4":[0.0267,0.0307],"p":[[1,0.0096],[2,0.016],[3,0.022],[4,0.029],[5,0.036],[6,0.0463],[8,0.0686],[10,0.0836],[12,0.0966]],"w":55,"s":27,"d":25},"dyneema":{"m":"HMPE","k":"","models":4,"makers":2,"at4":[0.0111,0.031],"p":[[1,0.00365],[2,0.00745],[3,0.0112],[4,0.01443],[5,0.01733],[6,0.01927],[8,0.02292],[10,0.0252],[12,0.0279]],"w":31.5,"s":40,"d":19.7},"dyneemaPolyester":{"m":"HMPE+PES","k":"","models":3,"makers":3,"at4":[0.008,0.04],"p":[[1,0.011],[2,0.02],[3,0.027],[4,0.0312],[5,0.0347],[6,0.0371],[8,0.0415],[10,0.0459],[12,0.0486]],"w":33,"s":30,"d":20},"vectran":{"m":"HMPE+LCP","k":"","models":3,"makers":2,"at4":[0.0109,0.0225],"p":[[1,0.006],[2,0.012],[3,0.016],[4,0.02],[5,0.0239],[6,0.0279],[8,0.0328],[10,0.0368],[12,0.0407]],"w":33,"s":33,"d":20},"semistatic":{"m":"PA","k":"static","models":5,"makers":3,"at4":[0.0732,0.1061],"p":[[1,0.02961],[2,0.05446],[3,0.07555],[4,0.09443],[5,0.10851],[6,0.11795],[8,0.13504],[10,0.14726],[12,0.15664]],"w":92,"s":35.6,"d":11.6}};
 }],
 "model/SOURCE.json": [{}, function (module, exports, require) {
-module.exports = {"commit":"539c13ce9e43d7025ccc10a7e6fe63dccbe8b39d","uncommitted":[],"synced":"2026-12-22"};
+module.exports = {"commit":"5d08df28ae98e5859f3626a0287b514deb0cb49a","uncommitted":[],"synced":"2026-12-22"};
 }],
 "package.json": [{}, function (module, exports, require) {
-module.exports = {"version":"0.1.0"};
+module.exports = {"version":"0.1.1"};
 }],
 "src/ropejump.js": [{"./engines.js":"src/engines.js","./schema.js":"src/schema.js","./materials.js":"src/materials.js"}, function (module, exports, require) {
 "use strict";
