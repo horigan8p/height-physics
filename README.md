@@ -72,7 +72,7 @@ const load = ropeAccess({ system: "crossHaul", span_m: 12, mass_kg: 100, load: {
 console.log(load.result.ropes.left.tension_kN);              // 0.556
 ```
 
-A highline, a zipline or a rope access rig takes less than a tenth of a second. Rope jumping steps through time and through every failure of the rig: a few seconds for the simple systems, one to two minutes for the A-shaped bases. In a page, run it in a Worker.
+A highline, a zipline or a rope access rig takes less than a tenth of a second. Rope jumping steps through time and through every failure of the rig: a few seconds for the simple systems, one to two minutes for the A-shaped bases. In a page, run it in a Worker. Old engines are several times slower: Node 20 needed five minutes for what Node 24 does in one.
 
 ## Input and output
 
@@ -156,7 +156,7 @@ Names in the schemas and the fields above change only with a new major version. 
 
 ## MCP server
 
-[mcp/server.js](mcp/server.js) lets a language model do these calculations as tools instead of guessing: `highline`, `rope_jump`, `zipline`, `rope_access`, and two helpers, `list_materials` and `example_input`. It only counts: it reads no files, opens no network connections and remembers nothing. It needs Node 20 and nothing else.
+[mcp/server.js](mcp/server.js) lets a language model do these calculations as tools instead of guessing: `highline`, `rope_jump`, `zipline`, `rope_access`, and two helpers, `list_materials` and `example_input`. It only counts: it reads no files, opens no network connections and remembers nothing. It needs Node 22 or newer and nothing else.
 
 In Claude Code, from a copy of this repository:
 
