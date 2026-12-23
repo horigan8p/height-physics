@@ -5003,7 +5003,7 @@ function ropeJump(input) {
       const sw = RJ.swingOf(r);
       return {
         id: r.id, name: r.name, ...(r.what ? { what: r.what } : {}), peak_g: r.G, peak_kN: r.kN, peakAt_s: r.tPeak, onset_g_per_s: r.onset, freeFall_m: r.freeFall, fall_m: RJ.fallOf(r), clearance_m: r.clear,
-        swing_m: sw ? sw.w : null, backToWall_m: Number.isFinite(r.wall) ? r.wall : null, ...(Number.isFinite(r.wall) ? { backToWall_mps: r.wallV, backToWallAt_s: r.wallT } : {}), ropes_kN: r.ropes, anchors_kN: r.anchors, pulley_kN: r.pulley, ...(r.blowup ? { unstable: true } : {}),
+        swing_m: sw ? sw.w : null, backToWall_m: Number.isFinite(r.wall) ? r.wall : null, ...(Number.isFinite(r.wall) ? { backToWall_mps: r.wallV, backToWallAt_s: r.wallT } : {}), ropes_kN: r.ropes, anchors_kN: r.anchors, pulley_kN: r.pulley, ...(r.pulleyQ !== undefined ? { pulleyQ_kN: r.pulleyQ, pulleyR_kN: r.pulleyR } : {}), ...(r.blowup ? { unstable: true } : {}),
         ...(input.series ? { series: { columns: ["t_s", "g", "base_kN", "stopper_kN", "jumpRope_kN", "speed_mps"], rows: r.series }, path: { columns: ["t_s", "x_m", "y_m", "z_m"], rows: r.frames.map(f => [f.t, ...f.J]) } } : {}),
       };
     };

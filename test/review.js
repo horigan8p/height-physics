@@ -30,4 +30,9 @@ const titles = r => r.remarks.map(x => x.title);
   ok("in Spanish and Russian", P("es").result.remarks[0].todo === "unstable" && /[А-Яа-я]/.test(P("ru").result.remarks[0].text));
   ok("not in a sound jump", !H.ropeJump({ system: "pendulum" }).result.remarks.some(x => x.todo === "unstable")); }
 
+for (const attachment of ["pulley", "knot"]) { const r = sound("the Polish rig, " + attachment, H.ropeJump({ system: "polish", rig: { attachment } })), n = r.jumps[0];
+  ok(`Polish rig, ${attachment}: the load on Q and on R of every jump`, r.jumps.every(j => j.pulleyQ_kN > 0 && j.pulleyR_kN > 0 && near(j.pulley_kN, Math.max(j.pulleyQ_kN, j.pulleyR_kN))));
+  if (attachment === "knot") ok("Polish rig, knot: the pulley Q carries much less than the knot R", n.pulleyQ_kN < 0.5 * n.pulleyR_kN); }
+ok("only the Polish rig has them", !("pulleyQ_kN" in H.ropeJump({ system: "pendulum" }).result.jumps[0]));
+
 done("review");
