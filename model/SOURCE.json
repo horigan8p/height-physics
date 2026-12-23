@@ -1,12 +1,12 @@
 {
  "project": "highline-calc",
  "physics": {
-  "version": "0.4.0",
-  "print": "81ff1de4de13",
+  "version": "0.4.1",
+  "print": "a4ec20a09fe7",
   "numbers": "03e90eb012c3"
  },
- "commit": "1215cf5bc422df2dddef4f8c97c16d7b427768ff",
- "commitDate": "2026-12-23T23:06:20+00:00",
+ "commit": "8901a6ad364841631a50cd012597f04de33f2e66",
+ "commitDate": "2026-12-23T23:27:15+00:00",
  "uncommitted": [],
  "synced": "2026-12-23",
  "files": {
@@ -43,7 +43,7 @@
     "calc/rj/engine.js"
    ],
    "how": "copied byte for byte",
-   "sha256": "e5f40aab368d34c553110964b2e684a92466c2250913bfabc8a13d7b0f500495"
+   "sha256": "20eb720e3d43502023d686780e37f5fb44069debc6cfa087313725ca0d6c907a"
   },
   "rj/rig.js": {
    "from": [

@@ -1023,7 +1023,7 @@ const RJE = (() => {
     return f;
   }
 
-  return { G, material, strainAt, strainUnder, build, setup, prepare, clone, twin, run, cut };
+  return { G, material, strainAt, strainUnder, build, setup, prepare, clone, twin, run, cut, wheel };
 })();
 
 if (typeof module !== "undefined") module.exports = RJE;
