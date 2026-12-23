@@ -34,7 +34,8 @@ function highline(input) {
       return { anchor_kN: { ...a, withMargin: a.max * F }, anchorA: end(0), anchorB: end(1), person_kN: { ...l, withMargin: l.max * F }, person_g: span(v, o => o.leash / W), weakestStrength_kN: k ? HL.MODELS[k].s : null, strengthRatio: k ? HL.MODELS[k].s / a.max : null };
     };
     const depth = v => { const s = span(v, o => o.sag); return { ...s, withMargin: s.max * S }; };
-    const fall = (pick, cut) => { const v = res.map(pick), on = v.map((o, i) => HL.onsetOf(cfg, o, res[i].force)); return { ...forces(v, cut), depth_m: depth(v), onset_g_per_s: on.every(Number.isFinite) ? span(on, x => x) : null }; };
+    /* the rise of the force: a spring from standing to the lowest point, both on the same webbing; the force standing (res.force) is that of a stiffer one */
+    const fall = (pick, cut) => { const v = res.map(pick), on = v.map((o, i) => HL.onsetOf(cfg, o, res[i].stand)); return { ...forces(v, cut), depth_m: depth(v), onset_g_per_s: on.every(Number.isFinite) ? span(on, x => x) : null }; };
     const tight = HL.STIFF.map(k => HL.backupLoad(cfg, k)), broken = segs.map((s, i) => s.back ? { segment: i, standing: fall(r => r.cut[i].stand, i), fromBounce: fall(r => r.cut[i].bounce, i) } : null).filter(Boolean);
     const out = {
       span_m: D, line: { weight_kg: span(res, r => r.lineKg), emptySag_m: span(res, r => r.emptySag), leastAnchor_kN: Math.max(...res.map(r => r.floor)) || null },

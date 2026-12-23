@@ -110,7 +110,7 @@ Every answer is `{ ok: true, kind, model, notice, result }` or `{ ok: false, kin
 | `anchor_kN` | force at the anchor that takes more; `anchorA`, `anchorB`: each end, total, horizontal, vertical |
 | `person_kN`, `person_g` | force on the person |
 | `depth_m` | how far the line goes down under the anchors; the feet are `person.feetBelowLine_m` lower |
-| `onset_g_per_s` | how fast the force grows |
+| `onset_g_per_s` | how fast the force grows from the weight to the peak, taking the line as a spring between standing and the lowest point |
 | `strengthRatio` | strength of the weakest webbing over the force at the anchor, without knots and connectors |
 
 The rest of the answer: `span_m`; `line`: its `weight_kg`, `emptySag_m` (its own sag without the person) and `leastAnchor_kN`, the least force its anchor can show from the weight of the line alone, or `null` when the tension asked for is above it. A tension below it cannot be rigged: everything is then counted with `leastAnchor_kN` instead, and a remark says so. `noBackup`: the segments without a backup. `backup[]`, per segment: `tightFrom_kN`, the tension of the line at which the backup starts to carry, `walking_kN`, the greatest tension while walking, and `tightWhileWalking`. `wind`: the extra force at the anchor of a steady side wind of `speed_mps` (`extraAnchor_kN`), and whether it `matters` on a line this long. `person`: `feetBelowLine_m` and the `margin` factors of `withMargin`. `remarks`, below.

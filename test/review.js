@@ -43,4 +43,11 @@ ok("only the Polish rig has them", !("pulleyQ_kN" in H.ropeJump({ system: "pendu
   ok("in Spanish and Russian", /0,1 kN/.test(L(0.1, "es").result.remarks[0].text) && /[А-Яа-я]/.test(L(0.1, "ru").result.remarks[0].text));
   const c = sound("a highline tensioned", L(1)); ok("a tension it can have: no remark", c.line.leastAnchor_kN === null && Array.isArray(c.remarks) && !c.remarks.length); }
 
+/* the rise of the force: a spring from standing to the lowest point, both on the same webbing (the force standing is counted on a stiffer one) */
+for (const [D, main, mass] of [[60, "avg:soft", 80], [50, "avg:flat", 80], [100, "avg:hard", 120]]) {
+  const r = sound(`a highline of ${D} m ${main}`, H.highline({ tension_kN: 2, mass_kg: mass, segments: [{ length_m: D, main }] })), W = mass * 9.81 / 1000;
+  const on = (P, low, stand) => (P - W) / W / (Math.PI / 2 * Math.sqrt(mass * (low - stand) / (1000 * (P - W))));
+  const f = r.leashFall, want = [on(f.person_kN.min, f.depth_m.max, r.standing.depth_m.max), on(f.person_kN.max, f.depth_m.min, r.standing.depth_m.min)];
+  ok(`${D} m ${main}: onset of a leash fall from standing on the same webbing`, near(f.onset_g_per_s.min, Math.min(...want), 1e-9) && near(f.onset_g_per_s.max, Math.max(...want), 1e-9)); }
+
 done("review");
