@@ -29,7 +29,7 @@ const highline = {
       length_m: n("Its length along the line.", 0.01, 5000),
       main: { anyOf: [mat("Webbing, rope or shock absorber."), pieces("Main")], description: "The main." },
       backup: { anyOf: [mat("Webbing or rope, \"same\" as the main (the default; under a main of pieces, its first piece) or \"none\"."), pieces("Backup")], description: "The backup.", default: "same" },
-      backupExtra_pct: n("How much longer the backup is than the main, per cent.", 0, 400, 8),
+      backupExtra_pct: n("How much longer the backup is than the main, per cent. Without it 8, and 150 under a shock absorber.", 0, 400),
     }, ["length_m", "main"]) },
     materials: OWN, lang: LANG,
   }, ["tension_kN", "segments"]),

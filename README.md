@@ -117,7 +117,7 @@ The rest of the answer: `span_m`; `line`: its `weight_kg`, `emptySag_m` (its own
 
 `min` and `max` come from two stiffnesses of the webbing: as published and 1.5 times stiffer (1.5 and 2.5 times for standing). They are not error bounds. `withMargin` is the upper number times 1.3 for forces and 4/3 for depth, chosen from the comparison below.
 
-A segment has `main` and `backup`, each a material id or a list of pieces in a row. `backup: "same"` is the material of the main, `"none"` is a line without a backup. A shock absorber (`bun:…`) is a segment of its own.
+A segment has `main` and `backup`, each a material id or a list of pieces in a row. `backup: "same"` is the material of the main, `"none"` is a line without a backup. A shock absorber (`bun:…`) is a segment of its own and keeps its length, while the webbing is stretched to the tension, so a line of shock absorbers only is refused. Its backup is 150 % longer unless `backupExtra_pct` says otherwise, and the highline counts it as weightless, whatever weight `materials()` gives.
 
 ### ropeJump
 

@@ -60,4 +60,14 @@ for (const id of ["constructor", "toString", "web:constructor", "bun:hasOwnPrope
 { const rope = H.materials().ropeJump.find(m => m.id === "dyn"), r = H.ropeJump({ system: "pendulum", rig: { jumpRope: [{ material: "constructor", length_m: 43 }] }, materials: [{ id: "constructor", kind: "rope", curve: rope.curve }] });
   ok("a rope of one's own may be called constructor", r.ok); }
 
+/* highline: shock absorbers */
+{ const r = H.highline({ tension_kN: 1, segments: [{ length_m: 3, main: "bun:s1", backup: "avg:flat", backupExtra_pct: 150 }] });
+  ok("a line of shock absorbers only is refused for what it is", r.ok === false && r.errors.length === 1 && r.errors[0].path === "segments" && /webbing/.test(r.errors[0].message) && !/tension/.test(r.errors[0].path)); }
+{ const L = extra => H.highline({ tension_kN: 1.5, segments: [{ length_m: 2, main: "bun:s2", backup: "avg:flat", ...(extra === undefined ? {} : { backupExtra_pct: extra }) }, { length_m: 50, main: "avg:flat" }] }).result;
+  const a = L(), b = L(150), c = L(8);
+  ok("the backup of a shock absorber is 150 % longer unless told", a.backup[0].tightFrom_kN.max === b.backup[0].tightFrom_kN.max && a.leashFall.anchor_kN.max === b.leashFall.anchor_kN.max && c.backup[0].tightFrom_kN.max < 2);
+  ok("and of the webbing beside it still 8 %", a.backup[1].tightFrom_kN.max === c.backup[1].tightFrom_kN.max); }
+{ const r = H.highline({ tension_kN: 1, segments: [{ length_m: 50, main: [{ material: "zz", length_m: 1 }, { material: "avg:flat", length_m: 1 }] }] });
+  ok("an unknown piece is told once", r.ok === false && r.errors.length === 1 && r.errors[0].path === "segments[0].main[0].material"); }
+
 done("review");

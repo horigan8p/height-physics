@@ -127,10 +127,9 @@
           },
           "backupExtra_pct": {
             "type": "number",
-            "description": "How much longer the backup is than the main, per cent.",
+            "description": "How much longer the backup is than the main, per cent. Without it 8, and 150 under a shock absorber.",
             "minimum": 0,
-            "maximum": 400,
-            "default": 8
+            "maximum": 400
           }
         },
         "required": [
