@@ -127,7 +127,9 @@ Systems: `pendulum`, `horizontal`, `inclined`, `block`, `skateblock`, `aBases`, 
 
 ### zipline
 
-`riders` has the lightest, the given and the heaviest person: speed, place and time of the stop, braking, swing, clearance, tension. On ropes the rider hangs on two of them, and `ropeBreaks` is the break of one.
+`riders` has the lightest, the given and the heaviest person: speed, place and time of the stop, braking, swing, clearance, tension. `mass_kg` must lie between `massMin_kg` and `massMax_kg`. Without a brake `speedAtBrake_kmh` is `null`. On ropes the rider hangs on two of them, and `ropeBreaks` is the break of one.
+
+`input` is the whole line as counted. A default that does not suit the line given, such as a brake that starts 27 m before the end of a line of 30 m, the tension of a long cable, or a range of riders without the person given, takes the nearest value that does, and its name is in `fittedDefaults`. A value you give is never changed.
 
 ### ropeAccess
 

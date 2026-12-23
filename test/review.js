@@ -1,6 +1,6 @@
 "use strict";
 /* Cases of a review of 0.1.1 that gave a wrong answer or none, through the interface: node test/review.js */
-const { H, ok, near, refuses, sound, done } = require("./check.js");
+const { H, ok, near, J, refuses, sound, done } = require("./check.js");
 const titles = r => r.remarks.map(x => x.title);
 
 /* rope jumping: fixed in the model (physics 0.1.2) */
@@ -69,5 +69,17 @@ for (const id of ["constructor", "toString", "web:constructor", "bun:hasOwnPrope
   ok("and of the webbing beside it still 8 %", a.backup[1].tightFrom_kN.max === c.backup[1].tightFrom_kN.max); }
 { const r = H.highline({ tension_kN: 1, segments: [{ length_m: 50, main: [{ material: "zz", length_m: 1 }, { material: "avg:flat", length_m: 1 }] }] });
   ok("an unknown piece is told once", r.ok === false && r.errors.length === 1 && r.errors[0].path === "segments[0].main[0].material"); }
+
+/* zipline */
+{ const a = sound("a zipline of 30 m", H.zipline({ span_m: 30 }));
+  ok("a default that does not fit the line is fitted to it, and said", a.input.brakeStart_m <= 18 && a.input.brakeTravel_m <= a.input.brakeStart_m - 2 && a.fittedDefaults.includes("brakeStart_m") && a.fittedDefaults.includes("brakeTravel_m"));
+  const b = sound("a zipline of 600 m", H.zipline({ span_m: 600 })); ok("the tension too", b.input.tension_kN > 4 && b.fittedDefaults.join() === "tension_kN");
+  ok("a value given is never fitted", H.zipline({ span_m: 30, brakeStart_m: 27 }).errors?.[0].path === "brakeStart_m" && H.zipline({ span_m: 600, tension_kN: 2 }).errors?.[0].path === "tension_kN");
+  ok("nothing to fit, nothing said", J(H.zipline({}).result.fittedDefaults) === "[]"); }
+{ const r = sound("a zipline without a brake", H.zipline({ brake: "none" }));
+  ok("without a brake no speed at the brake", r.riders.every(q => q.speedAtBrake_kmh === null)); }
+for (const mass_kg of [150, 30]) { const r = sound(`a zipline with a person of ${mass_kg} kg`, H.zipline({ mass_kg })), m = r.riders.map(q => q.mass_kg);
+  ok(`${mass_kg} kg: the lightest is the lightest, the heaviest the heaviest`, r.riders[0].who === "lightest" && m[0] === Math.min(...m) && r.riders[2].who === "heaviest" && m[2] === Math.max(...m) && r.fittedDefaults.length === 1); }
+refuses("a person heavier than the heaviest given", H.zipline({ mass_kg: 150, massMax_kg: 120 }), "mass_kg");
 
 done("review");
