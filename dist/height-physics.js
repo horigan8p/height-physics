@@ -4896,8 +4896,9 @@ function extras(input, i) { const ids = new Set(); (function walk(v) { if (typeo
 const listed = i => Object.keys(EXTRA).map(k => { const m = MORE[k]; return { id: EXTRA[k][i], name: title(k), kind: m.k ? "rope" : "web", curve: pct(m.p), weight_g_per_m: m.w, width_mm: m.d, strength_kN: m.s, models: m.models, ...(i ? { source: "medians of published elongation tables, DATA.md" } : {}) }; });
 const BUN = "Amortiguador|", pct = p => p.map(([f, e]) => [f, +(100 * e).toFixed(3)]);
 /* public id -> key of the highline model */
-const hlKey = id => id.startsWith("avg:") && DATA.mat[id.slice(4)] ? "avg|" + id.slice(4) : id.startsWith("bun:") && DATA.bun[id.slice(4)] ? BUN + DATA.bun[id.slice(4)].name : null;
-const rjKey = id => RJ_ROPES[id] || id.startsWith("web:") && DATA.mat[id.slice(4)] && !["dyn", "static"].includes(id.slice(4)) || id.startsWith("bun:") && DATA.bun[id.slice(4)] ? id : null;
+/* own keys only: "avg:constructor" is no material (Object.hasOwn) */
+const hlKey = id => id.startsWith("avg:") && Object.hasOwn(DATA.mat, id.slice(4)) ? "avg|" + id.slice(4) : id.startsWith("bun:") && Object.hasOwn(DATA.bun, id.slice(4)) ? BUN + DATA.bun[id.slice(4)].name : null;
+const rjKey = id => Object.hasOwn(RJ_ROPES, id) || id.startsWith("web:") && Object.hasOwn(DATA.mat, id.slice(4)) && !["dyn", "static"].includes(id.slice(4)) || id.startsWith("bun:") && Object.hasOwn(DATA.bun, id.slice(4)) ? id : null;
 /* { highline: […], ropeJump: […] }: id, name, curve [[kN, % of length]], weight, width, strength, of how many models it is the median */
 function materials(lang = "en") {
   return speak(lang, () => {

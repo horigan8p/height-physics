@@ -50,4 +50,14 @@ for (const [D, main, mass] of [[60, "avg:soft", 80], [50, "avg:flat", 80], [100,
   const f = r.leashFall, want = [on(f.person_kN.min, f.depth_m.max, r.standing.depth_m.max), on(f.person_kN.max, f.depth_m.min, r.standing.depth_m.min)];
   ok(`${D} m ${main}: onset of a leash fall from standing on the same webbing`, near(f.onset_g_per_s.min, Math.min(...want), 1e-9) && near(f.onset_g_per_s.max, Math.max(...want), 1e-9)); }
 
+/* names of the prototype of an object are no materials */
+for (const id of ["avg:constructor", "avg:toString", "avg:__proto__", "bun:constructor", "bun:valueOf"]) {
+  const r = H.highline({ tension_kN: 1, segments: [{ length_m: 50, main: id, backup: "avg:flat" }] });
+  ok(`highline: ${id} is an unknown material`, r.ok === false && r.errors.some(e => e.path === "segments[0].main" && /unknown material/.test(e.message))); }
+for (const id of ["constructor", "toString", "web:constructor", "bun:hasOwnProperty"]) {
+  const r = H.ropeJump({ system: "pendulum", rig: { jumpRope: [{ material: id, length_m: 43 }] } });
+  ok(`rope jumping: ${id} is an unknown material`, r.ok === false && r.errors.some(e => e.path === "rig.jumpRope[0].material" && /unknown material/.test(e.message))); }
+{ const rope = H.materials().ropeJump.find(m => m.id === "dyn"), r = H.ropeJump({ system: "pendulum", rig: { jumpRope: [{ material: "constructor", length_m: 43 }] }, materials: [{ id: "constructor", kind: "rope", curve: rope.curve }] });
+  ok("a rope of one's own may be called constructor", r.ok); }
+
 done("review");
