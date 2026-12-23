@@ -1,4 +1,4 @@
-/* height-physics 0.1.2. Built by tools/build.js, not edited by hand. An estimate, not a safety device.
+/* height-physics 0.2.0. Built by tools/build.js, not edited by hand. An estimate, not a safety device.
    https://github.com/horigan8p/height-physics. MIT licence, copyright (c) 2026 horigan8p; the data: CC BY 4.0. */
 (function (root, make) { if (typeof module === "object" && module.exports) module.exports = make(); else root.HeightPhysics = make(); })(typeof self !== "undefined" ? self : this, function () {
 "use strict";
@@ -3033,7 +3033,7 @@ var ZIP = (() => {
   const bundle = (c, n) => n === 1 ? c : { ...c, gm: c.gm * n, pts: c.pts.map(([F, e]) => [F * n, e]) };
   /* what is left of the strength where the line is fixed, %: clamps on steel, knots on a rope */
   const ENDS = { steel: 80, rope: 65 }, endsOf = cable => CABLES[cable].kind === "steel" ? ENDS.steel : ENDS.rope;
-  /* mu: rolling resistance as a share of the force on the trolley; vmax m/s; wll: working load, kN */
+  /* mu: rolling resistance as a share of the force on the trolley; vmax km/h; wll: working load, kN */
   const TROLLEYS = {
     small: { name: "Petzl Tandem Speed", kg: 0.27, mu: 4, vmax: 72, wll: 10, dmax: 13 },
     trac: { name: "Petzl TRAC", kg: 0.49, mu: 3, vmax: 90, wll: 1.4, dmax: 13 },
@@ -4229,8 +4229,8 @@ function weakest(cfg, cut) {
   return known.length ? known.reduce((a, k) => MODELS[k].s < MODELS[a].s ? k : a) : null;
 }
 const cutsOf = r => r.cut.map((c, i) => ({ c, i })).filter(o => o.c);
-/* how fast the pull grows, from the weight to the peak: a catch on a spring, the time is a quarter of its swing; the spring is how far
-   the line gives between standing and the lowest point (user, 15.12.2026) */
+/* from standing on the same webbing as in the fall (review 23.12.2026: from `force`, standing on the stiffer webbing ×1,5–2,5, the rise came out
+   2–9 % slower; height-physics counted it so since 0.1.2) */
 function onsetOf(cfg, o, stand) {
   const W = cfg.mass * G / 1000, dF = o.leash - W, dx = o.sag - stand.sag;
   if (!(dF > 0) || !(dx > 0.01)) return NaN;
@@ -4930,10 +4930,10 @@ module.exports = { materials, hlKey, rjKey, extras, extraOf, check, entry };
 module.exports = {"nylon":{"m":"PA","k":"","models":22,"makers":5,"at4":[0.0524,0.171],"p":[[1,0.0286],[2,0.0493],[3,0.0698],[4,0.08945],[5,0.10595],[6,0.11915],[8,0.14265],[10,0.1598],[12,0.1728]],"w":54,"s":26.3,"d":25},"polyester":{"m":"PES","k":"","models":22,"makers":3,"at4":[0.011,0.055],"p":[[1,0.00835],[2,0.01535],[3,0.0214],[4,0.0275],[5,0.0325],[6,0.0388],[8,0.0508],[10,0.0648],[12,0.0768]],"w":54,"s":28,"d":25},"nylonPolyester":{"m":"PES+PA","k":"","models":3,"makers":2,"at4":[0.0267,0.0307],"p":[[1,0.0096],[2,0.016],[3,0.022],[4,0.029],[5,0.036],[6,0.0463],[8,0.0686],[10,0.0836],[12,0.0966]],"w":55,"s":27,"d":25},"dyneema":{"m":"HMPE","k":"","models":4,"makers":2,"at4":[0.0111,0.031],"p":[[1,0.00365],[2,0.00745],[3,0.0112],[4,0.01443],[5,0.01733],[6,0.01927],[8,0.02292],[10,0.0252],[12,0.0279]],"w":31.5,"s":40,"d":19.7},"dyneemaPolyester":{"m":"HMPE+PES","k":"","models":3,"makers":3,"at4":[0.008,0.04],"p":[[1,0.011],[2,0.02],[3,0.027],[4,0.0312],[5,0.0347],[6,0.0371],[8,0.0415],[10,0.0459],[12,0.0486]],"w":33,"s":30,"d":20},"vectran":{"m":"HMPE+LCP","k":"","models":3,"makers":2,"at4":[0.0109,0.0225],"p":[[1,0.006],[2,0.012],[3,0.016],[4,0.02],[5,0.0239],[6,0.0279],[8,0.0328],[10,0.0368],[12,0.0407]],"w":33,"s":33,"d":20},"semistatic":{"m":"PA","k":"static","models":5,"makers":3,"at4":[0.0732,0.1061],"p":[[1,0.02961],[2,0.05446],[3,0.07555],[4,0.09443],[5,0.10851],[6,0.11795],[8,0.13504],[10,0.14726],[12,0.15664]],"w":92,"s":35.6,"d":11.6}};
 }],
 "model/SOURCE.json": [{}, function (module, exports, require) {
-module.exports = {"commit":"fe8d183b8f9e66e91ad86dc6fc1431dcce44b2a2","uncommitted":[],"synced":"2026-12-23"};
+module.exports = {"commit":"d18e9cdbaa0bd7dc586e12d17cb93d16c56ed064","uncommitted":[],"synced":"2026-12-23"};
 }],
 "package.json": [{}, function (module, exports, require) {
-module.exports = {"version":"0.1.2"};
+module.exports = {"version":"0.2.0"};
 }],
 "src/ropejump.js": [{"./engines.js":"src/engines.js","./text.js":"src/text.js","./schema.js":"src/schema.js","./materials.js":"src/materials.js"}, function (module, exports, require) {
 "use strict";
