@@ -14,6 +14,10 @@ const TEXT = {
   "{0}: модель не справилась с этой навеской, числам не верьте. Так бывает, когда своя верёвка слишком лёгкая для своей жёсткости: проверьте её вес и кривую.": {
     en: "{0}: the model could not handle this rig, do not trust the numbers. This happens when a rope of your own is too light for its stiffness: check its weight and curve.",
     es: "{0}: el modelo no pudo con este montaje, no confíes en los números. Pasa cuando una cuerda propia es demasiado liviana para su rigidez: revisá su peso y su curva." },
+  "Линия провисает под своим весом": { en: "The line hangs by its own weight", es: "La línea cuelga por su propio peso" },
+  "Линия весит {0} кг и сама натягивает анкер не меньше чем на {1} кН, а задано {2} кН. Всё посчитано для {1} кН.": {
+    en: "The line weighs {0} kg and by itself pulls its anchor with at least {1} kN, while {2} kN is given. Everything is counted for {1} kN.",
+    es: "La línea pesa {0} kg y por sí sola tira de su anclaje con al menos {1} kN, y se indicaron {2} kN. Todo está calculado para {1} kN." },
 };
 const say = (text, ...v) => { const l = lang(), t = l === "ru" ? text : TEXT[text]?.[l] ?? text; return t.replace(/\{(\d+)\}/g, (a, i) => v[i] ?? a); };
 module.exports = { say, TEXT };

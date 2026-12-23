@@ -1,5 +1,5 @@
 "use strict";
-const { HL } = require("./engines.js"), { hlKey, extras, extraOf, check, entry } = require("./materials.js");
+const { HL, RJ } = require("./engines.js"), { say } = require("./text.js"), { hlKey, extras, extraOf, check, entry } = require("./materials.js");
 const span = (a, f) => { const v = a.map(f); return { min: Math.min(...v), max: Math.max(...v) }; };
 
 function highline(input) {
@@ -46,6 +46,9 @@ function highline(input) {
       wind: { speed_mps: HL.WIND.SPEED, extraAnchor_kN: span(res, r => HL.windLoad(cfg, r)), matters: D >= HL.WIND.FROM },
       person: { feetBelowLine_m: HL.FEET_M, margin: { force: F, depth: S } },
     };
+    /* the line is heavier than the tension asked for: the model counts with its weight instead (model/engine.js, emptyTension) */
+    const least = out.line.leastAnchor_kN;
+    out.remarks = least ? [{ level: "caution", title: say("Линия провисает под своим весом"), text: say("Линия весит {0} кг и сама натягивает анкер не меньше чем на {1} кН, а задано {2} кН. Всё посчитано для {1} кН.", RJ.fmt(out.line.weight_kg.max, 0), RJ.fmt(least, 2), RJ.fmt(input.tension_kN, 2).replace(/[.,]?0+$/, "")), todo: "tension" }] : [];
     return { ok: true, result: out };
   } finally { drop(); HL.forgetMixes(); }
 }

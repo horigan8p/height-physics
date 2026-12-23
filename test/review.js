@@ -35,4 +35,12 @@ for (const attachment of ["pulley", "knot"]) { const r = sound("the Polish rig, 
   if (attachment === "knot") ok("Polish rig, knot: the pulley Q carries much less than the knot R", n.pulleyQ_kN < 0.5 * n.pulleyR_kN); }
 ok("only the Polish rig has them", !("pulleyQ_kN" in H.ropeJump({ system: "pendulum" }).result.jumps[0]));
 
+/* highline */
+{ const L = (tension_kN, lang) => H.highline({ tension_kN, lang, segments: [{ length_m: 500, main: "avg:flat" }] });
+  const a = sound("a highline slacker than its weight allows", L(0.1)), b = L(0.3).result, w = a.remarks?.[0];
+  ok("a tension below the least the line can have is counted as that least one", a.line.leastAnchor_kN > 0.3 && b.standing.anchor_kN.max === a.standing.anchor_kN.max);
+  ok("and says so", w && w.level === "caution" && w.todo === "tension" && w.text.includes("0.1 kN") && w.text.includes(a.line.leastAnchor_kN.toFixed(2) + " kN"));
+  ok("in Spanish and Russian", /0,1 kN/.test(L(0.1, "es").result.remarks[0].text) && /[А-Яа-я]/.test(L(0.1, "ru").result.remarks[0].text));
+  const c = sound("a highline tensioned", L(1)); ok("a tension it can have: no remark", c.line.leastAnchor_kN === null && Array.isArray(c.remarks) && !c.remarks.length); }
+
 done("review");

@@ -113,6 +113,8 @@ Every answer is `{ ok: true, kind, model, notice, result }` or `{ ok: false, kin
 | `onset_g_per_s` | how fast the force grows |
 | `strengthRatio` | strength of the weakest webbing over the force at the anchor, without knots and connectors |
 
+The rest of the answer: `span_m`; `line`: its `weight_kg`, `emptySag_m` (its own sag without the person) and `leastAnchor_kN`, the least force its anchor can show from the weight of the line alone, or `null` when the tension asked for is above it. A tension below it cannot be rigged: everything is then counted with `leastAnchor_kN` instead, and a remark says so. `noBackup`: the segments without a backup. `backup[]`, per segment: `tightFrom_kN`, the tension of the line at which the backup starts to carry, `walking_kN`, the greatest tension while walking, and `tightWhileWalking`. `wind`: the extra force at the anchor of a steady side wind of `speed_mps` (`extraAnchor_kN`), and whether it `matters` on a line this long. `person`: `feetBelowLine_m` and the `margin` factors of `withMargin`. `remarks`, below.
+
 `min` and `max` come from two stiffnesses of the webbing: as published and 1.5 times stiffer (1.5 and 2.5 times for standing). They are not error bounds. `withMargin` is the upper number times 1.3 for forces and 4/3 for depth, chosen from the comparison below.
 
 A segment has `main` and `backup`, each a material id or a list of pieces in a row. `backup: "same"` is the material of the main, `"none"` is a line without a backup. A shock absorber (`bun:…`) is a segment of its own.
@@ -133,7 +135,7 @@ Systems: `trolley`, `deviation`, `crossHaul`, `skateblock`, `offPlane`. Give the
 
 ### Remarks
 
-`remarks` in the last three have one scale: `note`, `caution`, `serious`, `danger`. No remarks does not mean that the rig is safe. The texts are in English, Spanish or Russian (`lang`).
+`remarks` in all four have one scale: `note`, `caution`, `serious`, `danger`. No remarks does not mean that the rig is safe; a highline has only a few of them. `todo`, where there is one, says in one word what the remark is about. The texts are in English, Spanish or Russian (`lang`).
 
 ### Your own ropes and webbings
 
