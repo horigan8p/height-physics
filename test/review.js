@@ -82,4 +82,9 @@ for (const mass_kg of [150, 30]) { const r = sound(`a zipline with a person of $
   ok(`${mass_kg} kg: the lightest is the lightest, the heaviest the heaviest`, r.riders[0].who === "lightest" && m[0] === Math.min(...m) && r.riders[2].who === "heaviest" && m[2] === Math.max(...m) && r.fittedDefaults.length === 1); }
 refuses("a person heavier than the heaviest given", H.zipline({ mass_kg: 150, massMax_kg: 120 }), "mass_kg");
 
+/* src/ itself, without the bundle: Node can load it, and it counts as the bundle does */
+{ const { execFileSync } = require("child_process"), path = require("path");
+  let out = ""; try { out = execFileSync(process.execPath, ["-e", `const S = require(${JSON.stringify(path.join(__dirname, "../src/index.js"))}); process.stdout.write(JSON.stringify(S.highline(S.defaults("highline")).result.leashFall.anchor_kN))`], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }); } catch (e) { out = String(e.stderr || e); }
+  ok("src/index.js loads in Node and counts as dist does", out === J(H.highline(H.defaults("highline")).result.leashFall.anchor_kN)); }
+
 done("review");

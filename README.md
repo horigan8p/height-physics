@@ -242,7 +242,7 @@ Limits such as 6 g, 7 times the strength of a rope or 1 m of room are choices of
 The calculator itself is developed in another repository, `highline-calc`, which is not public. The physics is changed there and copied here:
 
 - `model/` is a copy. Do not edit it: CI compares every file with the checksums in [model/SOURCE.json](model/SOURCE.json), where the source commit is recorded too, and whether it had uncommitted changes. The comments inside are the author's own notes, partly about files that are not here.
-- `src/` is the interface around it: names, units, checks. No physics. `mcp/` is the server on top of it.
+- `src/` is the interface around it: names, units, checks. No physics. `mcp/` is the server on top of it. Node can load `src/index.js` without the build; it then puts the few names the engines share (`RJE`, `RJ_LANG` and others) among the globals, which `dist/` keeps to itself.
 - `dist/` and `schema/` are built from the two.
 
 ```
