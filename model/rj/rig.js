@@ -44,7 +44,8 @@ const RJ = (() => {
   /* a rig saved before: one limit only, "8" or "12%" */
   const oldRoom = rig => { for (const k of ["needN", "needF"]) { const t = String(rig[k] ?? "").trim(); if (t && rig[k + "p"] === undefined) Object.assign(rig, /%$/.test(t) ? { [k]: "0", [k + "p"]: t.replace(/\s*%$/, "") } : { [k + "p"]: "0" }); } return rig; };
   /* the run with the least room over what is asked of it: [run, need] */
-  const tightest = (st, H, runs) => runs.map((r, i) => [r, needOf(st, H, i > 0)]).reduce((m, x) => x[0].clear - x[1] < m[0].clear - m[1] ? x : m);
+  /* a jump with tracking is planned, not a failure: it needs the room of a normal jump (review 23.12.2026) */
+  const tightest = (st, H, runs) => runs.map((r, i) => [r, needOf(st, H, i > 0 && r.id !== "track")]).reduce((m, x) => x[0].clear - x[1] < m[0].clear - m[1] ? x : m);
 
   /* ---------- the tab's fields ---------- */
   const tr = (mat, len) => ({ mat, len: String(len) });
@@ -384,8 +385,14 @@ const RJ = (() => {
       /* the jump rope knotted to the base: no stopper, the knot is tied where the base is that far from the exit */
       const at = t => add(A, mul(sub(B, A), t)), want = st.distAuto ? 0.85 * Lj : num(st.dist);
       if (!(want > 0)) return fail(ru("Не задано расстояние от экзита до узла."), ["jump"], ["dist"], known);
-      tP = solve(t => len(sub(at(t), E)) - want, 0, 1);
-      if (tP === null) return fail(ru("На базе нет точки в {0} м от экзита. Измените длину прыжковой или геометрию.", fmt(want)), ["jump"], st.distAuto ? ["jump"] : ["dist", "jump"], { ...known, fixJump: st.distAuto ? fixOf(len(A) / 0.85) : null });
+      /* the jumper must hold the knot at the exit, as in every other system (review 23.12.2026: 30 m with a 16,75 m jump rope gave 39 G) */
+      if (want > 0.98 * Lj) return fail(ru("От экзита до узла на базе {0} м, а прыжковая {1} м: прыгун не удержит её на экзите. Удлините прыжковую или передвиньте узел ближе к экзиту.", fmt(want), fmt(Lj)), ["jump"], ["jump", "dist"], { ...known, fixJump: fixOf(want) });
+      /* the distance from the exit falls along the base to its nearest point, then grows: the knot is where it grows past `want`, down the
+         base as before. Searching from A found nothing when A itself was further than `want` (review 23.12.2026) */
+      let tm = 0, dm = Infinity;
+      for (let k = 0; k <= 400; k++) { const d = len(sub(at(k / 400), E)); if (d < dm) { dm = d; tm = k / 400; } }
+      tP = solve(t => len(sub(at(t), E)) - want, tm, 1);
+      if (tP === null) return fail(ru("На базе нет точки в {0} м от экзита. Измените длину прыжковой или геометрию.", fmt(want)), ["jump"], st.distAuto ? ["jump"] : ["dist", "jump"], { ...known, fixJump: st.distAuto && dm > want ? fixOf(dm / 0.85) : null });
       dist = want;
     } else if (st.sys === "i") {
       const along = num(st.sAlong) || 0, side = (num(st.sSide) || 0) * (st.sDir === "away" ? -1 : 1);
@@ -799,6 +806,8 @@ const RJ = (() => {
      is a slightly worn Petzl Tandem Speed, not to be changed on the page (user, 15.12.2026) */
   /* the extension of the jump rope when the page has none yet: 25 m of dynamic rope, level, across the base towards the wall */
   const JX_DEF = { mat: "dyn", len: "25", ang: "90", az: "90", across: true };
+  /* the efficiency of a pulley is given for 180° (PHYSICS.md); the angle in the model is how far the rope turns. 2π here until 23.12.2026
+     made a pulley 0,92 at 180° (review 23.12.2026) */
   const muPulley = () => -Math.log(PULLEY.eta) / (2 * Math.PI);
 
   /* ---------- the model of one situation ---------- */
@@ -883,7 +892,9 @@ const RJ = (() => {
     out.rate = rate(st, out);
     return out;
   }
-  const runupName = st => ru("Разбег {0} м/с", fmt(num(st.runup) || 3, 1));
+  /* the speed of the run-up: 0 is 0, an empty field the usual 3 m/s (review 23.12.2026: 0 became 3) */
+  const runupOf = st => { const v = num(st.runup); return v >= 0 ? v : 3; };
+  const runupName = st => ru("Разбег {0} м/с", fmt(runupOf(st), 1));
   /* time to fall h metres from rest with the air: v_t·acosh(e^(g·h/v_t²))/g */
   const fallTime = (h, m, cda) => { const vt = Math.sqrt(2 * m * G / (1.2 * cda)); return vt / G * Math.acosh(Math.exp(Math.min(50, G * h / (vt * vt)))); };
   /* the base fills the distance between the anchors: the last tramo is what is left */
@@ -929,7 +940,7 @@ const RJ = (() => {
     const ropes = {};
     for (const [k, v] of Object.entries(r.peaks)) ropes[k] = v / 1000;
     return {
-      id: sc.id, name: sc.name, what: sc.what, normal: !!sc.normal,
+      id: sc.id, name: sc.name, what: sc.what, normal: !!sc.normal, share: g.spider ? 1 : sc.share ?? 0.5,
       G: r.peakG, onset: r.onset, steep: r.steepest, freeFall: r.freeFall, taut: r.taut, tPeak: r.tPeak,
       low: -r.lowZ, clear: r.clearance, lowAt: r.lowAt, tLow: r.tLow,
       ropes, anchors: Object.fromEntries(Object.entries(r.anchors).map(([k, v]) => [k, v / 1000])), pulley: r.pulley / 1000, ...(r.pulleyA ? { pulleyA: r.pulleyA / 1000, pulleyP: r.pulleyP / 1000 } : {}), ...(r.pulleyQ ? { pulleyQ: r.pulleyQ / 1000, pulleyR: r.pulleyR / 1000 } : {}),
@@ -968,8 +979,8 @@ const RJ = (() => {
   }
   /* tracking starts with the push of the run-up (GPS: 2 to 4 m/s at the exit); the rope adds drag and no lift, so the glide with it is lower.
      The run-up stays last: count() takes it apart from the others */
-  const jumpsOf = st => [...situations(st), ...(st.track ? [{ ...situations(st)[0], id: "track", name: trackName(st), normal: false, v0: num(st.runup) || 3, lift: glideOf(st) * cdaOf(glideOf(st)), cda: cdaOf(glideOf(st)) + CDA - PH.BODY_FREE }] : []),
-    { id: "runup", name: runupName(st), share: 0.5, v0: num(st.runup) || 3, h: 1, frames: true }];
+  const jumpsOf = st => [...situations(st), ...(st.track ? [{ ...situations(st)[0], id: "track", name: trackName(st), normal: false, v0: runupOf(st), lift: glideOf(st) * cdaOf(glideOf(st)), cda: cdaOf(glideOf(st)) + CDA - PH.BODY_FREE }] : []),
+    { id: "runup", name: runupName(st), share: 0.5, v0: runupOf(st), h: 1, frames: true }];
   /* tracking (user, 21.12.2026): the glide ratio of the jumper, typed or one of three means */
   const GLIDES = { none: PH.TRACK[0][0], suit: PH.TRACK[1][0], wing: PH.TRACK[2][0] };
   const glideOf = st => { const v = num(st.glide); return v >= 0 ? Math.min(4, v) : GLIDES[st.glideKind] ?? GLIDES.none; };
@@ -1022,7 +1033,8 @@ const RJ = (() => {
     lower: ruN("спуск по базе — обычный способ снять прыгуна после прыжка."),
   };
   function rate(st, out) {
-    const [normal, ...fails] = out.runs, H = out.g.H, needN = needOf(st, H), needF = needOf(st, H, true), [worst, need] = tightest(st, H, out.runs), issues = [], rows = [];
+    /* the jump with tracking is planned: it is held to the limits of a normal jump, not of a failure (review 23.12.2026) */
+    const normal = out.runs[0], track = out.runs.find(r => r.id === "track"), fails = out.runs.filter(r => r !== normal && r !== track), H = out.g.H, needN = needOf(st, H), needF = needOf(st, H, true), [worst, need] = tightest(st, H, out.runs), issues = [], rows = [];
     const add = (level, title, text, todo, part, why) => issues.push({ level, title, text, todo, part, why: level && why ? ru(WHY[why]) : "" });
     /* the jumper */
     const g = normal.G, gl = g >= LIMITS.G[2] ? 3 : g >= LIMITS.G[1] ? 2 : g >= LIMITS.G[0] ? 1 : 0;
@@ -1049,22 +1061,30 @@ const RJ = (() => {
         const w = PULLEY.wll;
         const pn = BLK(st.sys) ? ru("Блок") : st.sys === "a" ? ru("Блочок паука") : st.sys === "pl" ? (st.att === "knot" ? ru("Блочок на основной") : st.att === "jx" ? ru("Блочки на основной и на узле") : ru("Блочки на основной и вторичной")) : st.att === "jx" ? ru("Блочок на узле") : ru("Блочок на базе");
         /* the skate block has two, and the upper one carries two strands of the rope: each with its own load (user, 19.12.2026) */
-        for (const [name, v] of SKT(st.sys) ? [[ru("Верхний блочок, у анкера A"), run.pulleyA ?? run.pulley], [ru("Блочок на блоке"), run.pulleyP ?? run.pulley]] : [[pn, run.pulley]])
+        /* the Polish rig with the jump rope knotted: R is the knot, only Q is a pulley (review 23.12.2026: it took the larger of the two) */
+        const one = st.sys === "pl" && st.att === "knot" ? run.pulleyQ ?? run.pulley : run.pulley;
+        for (const [name, v] of SKT(st.sys) ? [[ru("Верхний блочок, у анкера A"), run.pulleyA ?? run.pulley], [ru("Блочок на блоке"), run.pulleyP ?? run.pulley]] : [[pn, one]])
           by.set(name, { name, load: v, mbs: w, wll: true, level: fail ? (v > 2 * w ? 3 : v > w ? 1 : 0) : (v > w ? 3 : v > w / 2 ? 1 : 0) });
       }
       return [...by.values()];
     };
-    const gearN = check(normal, LIMITS.SF), gearF = fails.map(f => check(f, LIMITS.SF_FAIL));
+    const both = (a, b) => { const m = new Map(a.map(x => [x.name, x])); for (const x of b) if (!m.has(x.name) || x.load > m.get(x.name).load) m.set(x.name, x); return [...m.values()]; };
+    const gearN = track ? both(check(normal, LIMITS.SF), check(track, LIMITS.SF)) : check(normal, LIMITS.SF), gearF = fails.map(f => check(f, LIMITS.SF_FAIL));
     rows.push(...gearN.map((x, i) => ({ ...x, fail: Math.max(...gearF.map(l => l.find(y => y.name === x.name)?.load || 0)), failLevel: Math.max(0, ...gearF.map(l => l.find(y => y.name === x.name)?.level || 0)) })));
 
     if (gl) add(gl, gl === 3 ? ru("Рывок опасный") : gl === 2 ? ru("Жёсткий рывок") : ru("Рывок выше комфортного"),
       ru("На прыгуна приходит {0} G ({1} кН). Предел, который мы держим: {2} G, жёсткий рывок с {3}, опасный с {4}.", fmt(g), fmt(normal.kN), LIMITS.G[0], LIMITS.G[1], LIMITS.G[2]), "soft", undefined, "jerk");
+    /* tracking and the run-up push the jumper away and change the catch: their jerk is held to the same limits (review 23.12.2026) */
+    const gLevel = x => x >= LIMITS.G[2] ? 3 : x >= LIMITS.G[1] ? 2 : x >= LIMITS.G[0] ? 1 : 0;
+    for (const x of [track, out.runup]) if (x && gLevel(x.G) > gl) add(gLevel(x.G), x === track ? ru("Рывок в прыжке с тречкой") : ru("Рывок в прыжке с разбегом"),
+      ru("{0}: на прыгуна приходит {1} G ({2} кН), в обычном прыжке {3} G. Предел, который мы держим: {4} G, жёсткий рывок с {5}, опасный с {6}.", x.name, fmt(x.G), fmt(x.kN), fmt(g), LIMITS.G[0], LIMITS.G[1], LIMITS.G[2]), "soft", undefined, "jerk");
     if (ol) add(ol, ru("Перегрузка нарастает резко"), ru("От 1 G до пика {0} G/с, за {1} с. Жёлтая граница {2} G/с, красная {3}.", fmt(on), fmt(normal.tPeak - (normal.t1 ?? normal.taut ?? 0), 2), fmt(LIMITS.ONSET[0]), LIMITS.ONSET[1]), "soft", undefined, "onset");
     /* «hits the ground» only when it does; above the ground it is a small clearance (user, 19.12.2026) */
     const hitN = normal.clear < 0, hit = worst.clear < 0;
     if (clN) add(3, hitN ? ru("Прыгун ударится о землю") : ru("Мало запаса до земли"), hitN ? ru("Уже в обычном прыжке высоты не хватает на {0} м, а нужен запас не меньше {1} м.", fmt(-normal.clear), fmt(needN)) : ru("Низ тела проходит в {0} м над землёй уже в обычном прыжке, а нужно не меньше {1} м.", fmt(normal.clear), fmt(needN)), "shorter", undefined, "ground");
-    if (cl && (!clN || hit && !hitN)) add(3, hit ? ru("При обрыве прыгун ударится о землю") : ru("Мало запаса до земли при обрыве"),
-      hit ? ru("{0}: высоты не хватает на {1} м, а нужен запас не меньше {2} м.", worst.name, fmt(-worst.clear), fmt(need)) : ru("{0}: низ тела проходит в {1} м над землёй. Нужно не меньше {2} м ({3} % высоты, но не меньше {4} м).", worst.name, fmt(worst.clear), fmt(need), ...roomOf(st, true).reverse().map(v => fmt(v).replace(/[.,]0$/, ""))), "shorter", undefined, "ground");
+    const tr = worst === track;
+    if (cl && (!clN || hit && !hitN)) add(3, hit ? (tr ? ru("В прыжке с тречкой прыгун ударится о землю") : ru("При обрыве прыгун ударится о землю")) : tr ? ru("Мало запаса до земли в прыжке с тречкой") : ru("Мало запаса до земли при обрыве"),
+      hit ? ru("{0}: высоты не хватает на {1} м, а нужен запас не меньше {2} м.", worst.name, fmt(-worst.clear), fmt(need)) : ru("{0}: низ тела проходит в {1} м над землёй. Нужно не меньше {2} м ({3} % высоты, но не меньше {4} м).", worst.name, fmt(worst.clear), fmt(need), ...roomOf(st, !tr).reverse().map(v => fmt(v).replace(/[.,]0$/, ""))), "shorter", undefined, "ground");
     const badN = gearN.filter(x => x.level), badF = [];
     gearF.forEach((l, i) => l.forEach(x => { if (x.level === 3) badF.push({ ...x, run: fails[i].name }); }));
     for (const x of badN) add(x.level === 3 ? 2 : 1, x.wll ? ru("Блочок нагружен сильнее нормы") : ru("{0}: мало запаса прочности", x.name), x.wll ? ru("{0} кН на блочке при рабочей нагрузке {1} кН (Petzl Tandem Speed). Мы хотим не больше половины рабочей.", fmt(x.load), fmt(x.mbs, 0)) : ru("{0} кН при прочности {1} кН, запас {2} раза. В обычном прыжке нужен запас не меньше {3} раз, а меньше {4} раз уже опасно.", fmt(x.load), fmt(x.mbs, 0), fmt(x.mbs / x.load), fmt(x.anchor ? LIMITS.SF_ANCHOR[0] : LIMITS.SF[0]), fmt(x.anchor ? LIMITS.SF_ANCHOR[1] : LIMITS.SF[1])), x.anchor ? "anchor" : "gear", x.part || (x.at ? "@" + x.at : "pulley"), x.wll ? "pulley" : "margin");
@@ -1128,11 +1148,12 @@ const RJ = (() => {
       /* a hit counts when the pulley arrives at speed while the jump rope is loaded (RQ_HIT: 1 m/s, 1,5 G), or when the stop itself
          jerks the jumper by 1,5 G within 0,5 s; a pulley that rolls to the end while the jump rope is slack, as the jumper bounces up,
          is only reported (18.12.2026: in one plane it does so in every layout tried, at 0,3–0,6 G) */
-      const W = num(st.mass) * G / 1000, gF = h => h.F / W, jerk = h => (h.after - h.F) / W;
-      const hard = h => h.v >= RQ_HIT[0] && (gF(h) >= RQ_HIT[1] || jerk(h) >= RQ_HIT[1]);
-      const at = out.runs.filter(r => r.rq?.hit).sort((a, b) => b.rq.hit.v * b.rq.hit.F - a.rq.hit.v * a.rq.hit.F), x = at.find(r => hard(r.rq.hit));
-      if (x) add(1, ru("Блочок прыжковой бьёт в узел вторичной"), ru("{0}: через {1} с блочок прыжковой под нагрузкой {2} G влетает в узел у блочка основной со скоростью {3} м/с. Почему предупреждаю: удар блочка в узел дёргает прыгуна и бьёт по железу. Лучше, чтобы блочок оставался в провисе вторичной или не доезжал до её конца.", x.name, fmt(x.rq.hit.t, 1), fmt(gF(x.rq.hit), 1), fmt(x.rq.hit.v, 1)), "rq");
-      else if (at.length) { const y = at[0]; add(0, ru("Блочок прыжковой доезжает до конца вторичной"), ru("{0}: через {1} с, когда прыгун подлетает вверх и прыжковая провисает, её блочок скатывается по вторичной до узла у блочка основной ({2} м/с, прыжковая почти не нагружена: {3} G). Ударом под нагрузкой мы считаем от {4} G.", y.name, fmt(y.rq.hit.t, 1), fmt(y.rq.hit.v, 1), fmt(gF(y.rq.hit), 1), fmt(RQ_HIT[1], 1)), "rq"); }
+      /* the force is of the counted part of the jumper: half of him in a normal jump (review 23.12.2026: divided by all of him, 1,5 G was 3) */
+      const W = r => num(st.mass) * (r.share ?? 1) * G / 1000, gF = r => r.rq.hit.F / W(r), jerk = r => (r.rq.hit.after - r.rq.hit.F) / W(r);
+      const hard = r => r.rq.hit.v >= RQ_HIT[0] && (gF(r) >= RQ_HIT[1] || jerk(r) >= RQ_HIT[1]);
+      const at = out.runs.filter(r => r.rq?.hit).sort((a, b) => b.rq.hit.v * gF(b) - a.rq.hit.v * gF(a)), x = at.find(hard);
+      if (x) add(1, ru("Блочок прыжковой бьёт в узел вторичной"), ru("{0}: через {1} с блочок прыжковой под нагрузкой {2} G влетает в узел у блочка основной со скоростью {3} м/с. Почему предупреждаю: удар блочка в узел дёргает прыгуна и бьёт по железу. Лучше, чтобы блочок оставался в провисе вторичной или не доезжал до её конца.", x.name, fmt(x.rq.hit.t, 1), fmt(gF(x), 1), fmt(x.rq.hit.v, 1)), "rq");
+      else if (at.length) { const y = at[0]; add(0, ru("Блочок прыжковой доезжает до конца вторичной"), ru("{0}: через {1} с, когда прыгун подлетает вверх и прыжковая провисает, её блочок скатывается по вторичной до узла у блочка основной ({2} м/с, прыжковая почти не нагружена: {3} G). Ударом под нагрузкой мы считаем от {4} G.", y.name, fmt(y.rq.hit.t, 1), fmt(y.rq.hit.v, 1), fmt(gF(y), 1), fmt(RQ_HIT[1], 1)), "rq"); }
     }
     /* the secondary along the base rubs on it, as a stopper would */
     if (out.g.polish) {

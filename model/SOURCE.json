@@ -1,14 +1,14 @@
 {
  "project": "highline-calc",
  "physics": {
-  "version": "0.1.1",
-  "print": "cf7a9b1170ea",
+  "version": "0.1.2",
+  "print": "823eeb5efd61",
   "numbers": "cd0bc7c4f503"
  },
- "commit": "5d08df28ae98e5859f3626a0287b514deb0cb49a",
- "commitDate": "2026-12-22T18:27:16-03:00",
+ "commit": "fe8d183b8f9e66e91ad86dc6fc1431dcce44b2a2",
+ "commitDate": "2026-12-23T21:23:39+00:00",
  "uncommitted": [],
- "synced": "2026-12-22",
+ "synced": "2026-12-23",
  "files": {
   "phys.js": {
    "from": [
@@ -43,14 +43,14 @@
     "calc/rj/engine.js"
    ],
    "how": "copied byte for byte",
-   "sha256": "f9cb3505d7cadaa2198a4963941ff7749b3e515593790b1b945d25a355dec654"
+   "sha256": "7b07a9de0f433f0fe6e809dae70b35c87b3f4d01add701bbacd25f0707e9abdf"
   },
   "rj/rig.js": {
    "from": [
     "calc/rj/rig.js"
    ],
    "how": "copied byte for byte",
-   "sha256": "01187c9a059bb6c1edfe003a6786eb3920ae6799b586c7fdd34b321855cbb0c6"
+   "sha256": "8330d4cb6f503f9b889b86f912dde127f874d3106697885cd71b91b3fb6d269c"
   },
   "rj/lang.js": {
    "from": [
@@ -64,7 +64,7 @@
     "calc/rj/tests/unit.js"
    ],
    "how": "copied byte for byte",
-   "sha256": "d825de795d2221e4b70a102a93e268cd62b40a9627fda83d7a4861956118f70a"
+   "sha256": "ed96c19d3e7d3c621a3ad21e608e6f97377281f70d7949aff97be35edc855a93"
   },
   "zip/engine.js": {
    "from": [
@@ -159,7 +159,7 @@
     "calc/rj/lang/es.zip.json"
    ],
    "how": "only the texts of the engines",
-   "sha256": "9a85538eddd346d138199193cf7e3c7de85c39ea3af4eac904f574f45677d9d1"
+   "sha256": "93d933853344dcd6e59fd6d4807474df7a2e68f5ae11dad4fcf58c5d4987f4e6"
   },
   "fixtures.json": {
    "from": [

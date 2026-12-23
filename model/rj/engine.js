@@ -804,6 +804,9 @@ const RJE = (() => {
     return Math.min(ka, kb);
   }
   /* time step: the stiffest element against its lightest node */
+  /* 5 µs (2e-5 before 23.12.2026): the ropes of the catalogue ask for 20 µs and more; lighter and stiffer ones of the user's are counted
+     up to 4 times slower instead of wrongly. A step 6 times longer than the rope asks for still held in the tests; beyond it the run is unstable */
+  const DT_MIN = 5e-6, DT_OVER = 6;
   function stepOf(S) {
     let dt = 2e-3;
     const sliding = new Set(S.sliders.flatMap(s => [s.a, s.b]));
@@ -814,7 +817,10 @@ const RJE = (() => {
       const mn = Math.min(S.m[e.a] || Infinity, S.m[e.b] || Infinity, e.mu * l || Infinity);
       if (mn < Infinity) dt = Math.min(dt, 0.35 * Math.sqrt(mn / k), 0.5 * mn / (BETA * k));
     }
-    return Math.max(dt, 2e-5);
+    /* the floor keeps a run short; below it the step is too long for the rope, so the least step asked for is kept (review 23.12.2026:
+       a light stiff rope of the user's ran away or gave three times the force with no sign) */
+    S.dtNeed = Math.min(S.dtNeed ?? Infinity, dt);
+    return Math.max(dt, DT_MIN);
   }
   /* after the catch the jumper swings slowly: elements twice as long allow a step twice as long (15.12.2026: a jump from
      hundreds of metres swings for a minute, and the first catch needs the fine rope only while it lasts) */
@@ -956,7 +962,8 @@ const RJE = (() => {
       if (t >= nextFrame) { r.frames.push(frame(S, t, F / (mass * G))); nextFrame += coarse ? 5 * frameEvery : frameEvery; }
       if (!(Math.abs(z[J]) < 1e4)) { r.blowup = true; break; }
     }
-    r.steps = steps;
+    r.steps = steps; r.dtNeed = S.dtNeed;
+    if (S.dtNeed * DT_OVER < DT_MIN) r.blowup = true;
     r.peakG = r.peakF / (mass * G);
     /* the rise to the peak starts where the force last passed 1 G */
     for (const [t, g] of r.series) { if (t > r.tPeak) break; if (g < 1) r.t1 = t; }
