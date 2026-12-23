@@ -183,9 +183,11 @@ A jump on A-shaped bases takes one to two minutes, and some clients stop waiting
 Four engines, because the four problems differ:
 
 - **Highline**: energy balance between two moments of rest. The person falls from standing or from the top of a bounce and stops at the lowest point. The leash ring slides along the webbing with friction 0.1. Between line and person stand the leash of dynamic rope and the body as a spring of 40 kN/m. Half the weight of the line moves with the person. On lines from 150 m the effects of waves and air are added by formulas fitted to a separate time-stepping model.
-- **Rope jumping**: every rope is a chain of masses in 3D, stepped through time. It has pulleys with friction (efficiency 0.85 at 180°), redirects, loss of energy in the rope on unloading, air on the body and the ropes, wind, and tracking in the air.
+- **Rope jumping**: every rope is a chain of masses in 3D, stepped through time. It has pulleys with friction (efficiency 0.85 at 180°, see below), redirects, loss of energy in the rope on unloading, air on the body and the ropes, wind, and tracking in the air.
 - **Zipline**: the cable finds its balance at each place of the trolley, and the ride is stepped through time with air, rolling, brake and swing. A term for the waves is added to the tension.
 - **Rope access**: static balance of straight stretching ropes, with pulley friction for hauling and lowering. The peak when one system fails comes from an energy balance.
+
+Pulley efficiency, one rule for every model: the efficiency η is given for a 180° turn of the rope, the way makers measure it (Petzl: a 1:1 redirect, 100 kg lifted at 1.5 m/min, efficiency = load / pull; RopeLab: 180°, 100 kg, 11 mm rope, efficiency = √(lowering / raising)). EN 12278 does not test efficiency. A wheel loses in its axle by the force on it, T₁ − T₂ = c·|T⃗₁ + T⃗₂| with c = (1 − η)/(1 + η): η at 180°, nothing for a straight rope; what is left behind it at a turn θ is k = [(1 − c²cos θ) − √((1 − c²cos θ)² − (1 − c²)²)] / (1 − c²). A fixed surface (a carabiner) follows Euler, k = η^(θ/π). For η 0.85: k is 0.9396 at 45°, 0.8914 at 90°, 0.8606 at 135°. Before 0.4.0 rope jumping used Euler with 0.85 per full turn (0.92 at 180°).
 
 Shared assumptions: g 9.81 m/s², air 1.2 kg/m³, drag area of a falling person 0.7 m², drag coefficient of a rope 1.2, leash 1.5 m. They are in [model/phys.js](model/phys.js) with their reasons.
 

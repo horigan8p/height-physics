@@ -63,10 +63,10 @@ const RJ = (() => {
        where a static half-base overloaded the upper one (the block system) both halves stay under 60 m, dynamic */
     if (sys === "p") return { ...common, sys: "p", H: "50", AB: "", hA: "10", hB: "", EA: "", EB: "", dist: "27", distAuto: false, jumpAuto: false, base: [tr("dyn", "")], jump: [tr("dyn", "43")], ext: { A: null, B: null, S: null, P: { mat: "static", len: "", ang: "90", at: "ground", side: "14" } } };
     /* the inclined base: the anchor of the stopper nearly under A, 13 m below the exit: farther out the base sags onto it (studies/stop_anchor.js) */
-    if (sys === "i") return { ...common, sys: "i", H: "50", AB: "132,5", T0: "1,5", hA: "2", hB: "47", EA: "5,49", EB: "118,87", base: [tr("static", "")], stop: [tr("dyn", "")], jump: [tr("dyn", "16,75")], sH: "-12,8", sSide: "0", sAlong: "2" };
+    if (sys === "i") return { ...common, sys: "i", H: "50", AB: "132,5", T0: "1,3", hA: "2", hB: "47", EA: "5,49", EB: "118,87", base: [tr("static", "")], stop: [tr("dyn", "")], jump: [tr("dyn", "16,75")], sH: "-12,8", sSide: "0", sAlong: "2" };
     /* the block system (user, 15.12.2026): one line from the upper anchor A down to the lower anchor B, the block on it,
        tied to the upper half-base; the lower half-base runs over it into the jump rope */
-    if (BLK(sys)) return { ...common, sys, H: "50", AB: "65,5", T0: "0,35", hA: "4", hB: "45", EA: "4,68", EB: "42,48", up: "10,5", base: [tr("dyn", "")], stop: [tr("dynSoft", "")], jump: [tr("dynSoft", "16,75")] };
+    if (BLK(sys)) return { ...common, sys, H: "50", AB: "65,5", T0: "0,35", hA: "4", hB: "45", EA: "4,68", EB: "42,48", up: "10,5", base: [tr("dyn", "")], stop: [tr("dynSoft", "")], jump: [tr("dynSoft", "17,25")] };
     /* the skate block (user, 19.12.2026): the one of industrial climbing with the jump rope instead of the load. AB: between the anchors;
        up: how far the block hangs from the upper one before the jump. kn: the knot above the pulley of the block, then the rope is tensioned (T0) and no
        weight is needed; without it no tension can be set and a weight holds the block. Picked by studies/mass.js skate */
@@ -74,7 +74,10 @@ const RJ = (() => {
     /* A-bases (user, 15.12.2026): the jump across the wall, the anchors in the plane of the wall (offsets up and along it),
        the triangle of the bases from their lengths, the heights of the lower anchors and the distance between them; one distance
        from the wall to B1 along the ground fixes its turn, the side of B1 its mirror; the distance to B2 follows */
-    if (sys === "a") return { ...common, sys: "a", H: "50", T0: "1", T02: "1", hA: "2", yA: "0", dAh: "0", dAy: "0", AB: "85", AB2: "85", hB: "49", hB2: "49", BB: "65", wB1: "59,73", wB2: "59,7", side: "l", span: "10", base: [tr("static", "")], base2: [tr("static", "")], jump: [tr("dynSoft", "15,5")] };
+    if (sys === "a") return { ...common, sys: "a", H: "50", T0: "1", T02: "1", hA: "2", yA: "0", dAh: "0", dAy: "0", AB: "85", AB2: "85", hB: "49", hB2: "49", BB: "65", wB1: "59,73", wB2: "59,7", side: "l", span: "10", base: [tr("static", "")], base2: [tr("static", "")], jump: [tr("dynSoft", "15,25")] };
+    /* 23.12.2026, the pulley 0,85 at 180° (it was at 360°): the inclined base T0 1,5 → 1,3 kN (the base below its margin otherwise), the A-bases
+       jump rope 15,5 → 15,25 m (7,48 of 7,5 m over the ground after a failure). The wheel rule of the same day (friction by the force on the axle):
+       the block system jump rope 16,75 → 17,25 m (8,61 m over the ground of 7,5: the height was not used); the others keep every limit */
     /* the Polish rig (user, 16.12.2026): steep inclined bases, a pulley on each; the secondary bases from low anchors C to those pulleys,
        nearly level; the jump ropes hang from pulleys rolling on the secondaries. C is placed as the anchor of a stopper: along the base
        from A in plan, aside from its line, and its height */
@@ -808,7 +811,9 @@ const RJ = (() => {
   const JX_DEF = { mat: "dyn", len: "25", ang: "90", az: "90", across: true };
   /* the efficiency of a pulley is given for 180° (PHYSICS.md); the angle in the model is how far the rope turns. 2π here until 23.12.2026
      made a pulley 0,92 at 180° (review 23.12.2026) */
-  const muPulley = () => -Math.log(PULLEY.eta) / (2 * Math.PI);
+  /* the efficiency of a pulley is given for 180°, as the makers measure it (PHYSICS.md «КПД блочка», user 23.12.2026); μ only carries it to the
+     engine, which turns it into the loss of a wheel by the force on its axle (engine.js wheel). 2π here until 23.12.2026 made a pulley 0,92 at 180° */
+  const muPulley = () => -Math.log(PULLEY.eta) / Math.PI;
 
   /* ---------- the model of one situation ---------- */
   /* sc: { share: 0.5 (two equal contours, one counted) | 1, contours: 1 | 2, breaks, v0: m/s along the jump, h, frames, tEnd } */

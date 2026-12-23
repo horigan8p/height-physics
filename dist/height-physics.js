@@ -1,4 +1,4 @@
-/* height-physics 0.2.0. Built by tools/build.js, not edited by hand. An estimate, not a safety device.
+/* height-physics 0.4.0. Built by tools/build.js, not edited by hand. An estimate, not a safety device.
    https://github.com/horigan8p/height-physics. MIT licence, copyright (c) 2026 horigan8p; the data: CC BY 4.0. */
 (function (root, make) { if (typeof module === "object" && module.exports) module.exports = make(); else root.HeightPhysics = make(); })(typeof self !== "undefined" ? self : this, function () {
 "use strict";
@@ -487,10 +487,19 @@ const RJE = (() => {
      Shifted at once from the side that pulls more (as for a pulley rolling along a base) it lost energy the way friction does:
      ~8 m of rope run over the block in the catch, and the block system caught at 3,0 G instead of the 3,9 G of the energy
      balance of the book (Seregin p. 33); with a speed it is 3,66 G and 24,7 m against 3,90 G and 26,1 m (15.12.2026) */
+  /* the friction of a pulley (one rule for the whole project, user 23.12.2026, PHYSICS.md «КПД блочка»): its efficiency η is given for 180°, as the makers
+     measure it; a wheel loses in its axle by the force on it, T1 − T2 = c·|T1 + T2| (vectors), c = (1 − η)/(1 + η), as in the rope access engine.
+     mu carries η as e^(−μπ) (rig.js muPulley); cosT: the cosine of the turn of the rope, 1 straight on. Returns how many times one side may pull
+     harder than the other before the rope runs: 1/η at 180°, 1 straight on (Euler e^(μθ) before 23.12.2026: as much at 180°, less in between) */
+  function wheel(mu, cosT) {
+    if (!(mu > 0)) return 1;
+    const e = Math.exp(-mu * Math.PI), c = (1 - e) / (1 + e), c2 = c * c, b = 1 - c2 * cosT;
+    return (1 - c2) / (b - Math.sqrt(Math.max(0, b * b - (1 - c2) * (1 - c2))));
+  }
   function slideInert(S, s, ea, eb) {
     if (ea.tramo !== eb.tramo) { s.v = 0; return; }
     if (s.mr === undefined) s.mr = [s.a, s.b].reduce((m, c) => m + c.els.reduce((q, e) => q + e.mu * e.l0, 0), 0) + 0.5;
-    const cosT = Math.max(-1, Math.min(1, ea.ux * eb.ux + ea.uy * eb.uy + ea.uz * eb.uz)), k = Math.exp(s.mu * Math.acos(cosT));
+    const cosT = Math.max(-1, Math.min(1, ea.ux * eb.ux + ea.uy * eb.uy + ea.uz * eb.uz)), k = wheel(s.mu, cosT);
     const ta = ea.T, tb = eb.T, v = s.v || 0;
     let F;
     if (v > 1e-4) F = ta - k * tb; else if (v < -1e-4) F = k * ta - tb;
@@ -506,7 +515,7 @@ const RJE = (() => {
   function slideOnce(S, s, relaxStep, ea, eb) {
     {
       if (ea.tramo !== eb.tramo) return;
-      const cosT = Math.max(-1, Math.min(1, ea.ux * eb.ux + ea.uy * eb.uy + ea.uz * eb.uz)), k = Math.exp(s.mu * Math.acos(cosT));
+      const cosT = Math.max(-1, Math.min(1, ea.ux * eb.ux + ea.uy * eb.uy + ea.uz * eb.uz)), k = wheel(s.mu, cosT);
       const ta = ea.T, tb = eb.T;
       let g = 0, kk = 1;
       if (ta > k * tb) { g = ta - k * tb; kk = k; }
@@ -576,7 +585,7 @@ const RJE = (() => {
             const total = pieces.reduce((a, q) => a + q.l0, 0), LA = Math.hypot(...pr.Q.map((v, j) => v - pr.A[j])), LB = Math.hypot(...pr.Q.map((v, j) => v - pr.B[j]));
             const [p1, p2] = cut(pieces, [total * LA / (LA + LB)]), hb = Math.max(h0, Math.min(2, (LA + LB) / 40) * h0);
             const c1 = chain(S, grp, k, grp, A, Q, p1, hb), c2 = chain(S, grp, k, grp, Q, B, p2, hb);
-            const sl = { a: c1, b: c2, node: Q, mu: ct.pulley?.mu ?? 0.026, moved: 0, pulley: true, redirect: false, spider: true };
+            const sl = { a: c1, b: c2, node: Q, mu: ct.pulley?.mu ?? 0.0517, moved: 0, pulley: true, redirect: false, spider: true };
             S.sliders.push(sl);
             /* rigid slings (user, 16.12.2026): a link that only pulls, with no stretch and no mass; a dynamic spider: a chain of its rope.
                The stiff Dyneema chain needed a time step of 0,13 ms and gave nothing a rigid link does not */
@@ -615,7 +624,7 @@ const RJE = (() => {
         const jp = [{ ...last, l0: gap }, ...ct.jump.tramos.map(t => ({ l0: t.len, mat: t.mat, back: t.back || null, ratio: t.ratio || 1, tramo: ++id }))];
         jp[1] = { ...jp[1], l0: Math.max(0.3, jp[1].l0 - gap) };
         const jc = chain(S, "jump", ci, "jump", Pn, Hn, jp, hj);
-        S.sliders.push({ a: lc, b: jc, node: Pn, mu: ct.pulley?.mu ?? 0.03, moved: 0, pulley: false, redirect: false, block: true });
+        S.sliders.push({ a: lc, b: jc, node: Pn, mu: ct.pulley?.mu ?? 0.0517, moved: 0, pulley: false, redirect: false, block: true });
         S.contours.push({ A, B: N, P: Pn, RA: null, RB: null, FA: null, FB: null, S: null, SF: null, T0, block: true, chains: S.chains.filter(c => c.contour === ci), slider: null, dir: unitOf(bl.N.map((v, k) => v - bl.A[k])) });
         return;
       }
@@ -636,7 +645,7 @@ const RJE = (() => {
         const c1 = chain(S, "base", ci, "base", N, Pn, p1, size(Ln)), c2 = chain(S, "base", ci, "base", Pn, A, p2, size(Lu)), c3 = chain(S, "base", ci, "base", A, Kn, p3, size(Lu));
         const jl = ct.jump.tramos.reduce((a, t) => a + t.len, 0), hj = Math.max(1, Math.min(2, jl / 25)) * h0;
         chain(S, "jump", ci, "jump", Kn, Hn, ct.jump.tramos.map(t => ({ l0: t.len, mat: t.mat, back: t.back || null, ratio: t.ratio || 1, tramo: ++id })), hj);
-        const mu = ct.pulley?.mu ?? 0.03;
+        const mu = ct.pulley?.mu ?? 0.0517;
         /* the knot (user, 19.12.2026) right above the pulley of the block: the rope cannot run out towards the lower anchor, so the block does not
            go up; running the other way it takes the knot to the pulley at A, which is as far as the block can go down: to twice the distance */
         S.sliders.push({ a: c1, b: c2, node: Pn, mu, moved: 0, pulley: false, redirect: false, block: true, skate: true, ...(sk.knot ? { max: 0 } : {}) }, { a: c2, b: c3, node: A, mu, moved: 0, pulley: false, redirect: false, block: true, skate: true, ...(sk.knot ? { min: 0.3 - Lu, room: Lu } : {}) });
@@ -649,7 +658,7 @@ const RJE = (() => {
          secondary sags most or where the jump rope, held at the exit, keeps it. In the jump the secondary takes the catch and passes it
          to the base, Q runs along the base, R along the secondary */
       if (ct.polish) {
-        const pl = ct.polish, T0 = (pl.T0 || 1) * 1000, mu = ct.pulley?.mu ?? 0.026, pm = ct.pulley?.mass ?? 0.27;
+        const pl = ct.polish, T0 = (pl.T0 || 1) * 1000, mu = ct.pulley?.mu ?? 0.0517, pm = ct.pulley?.mass ?? 0.27;
         const A = node(S, P(pl.A), true, 0), B = node(S, P(pl.B), true, 0), C = node(S, P(pl.C), true, 0);
         const Q = node(S, P(pl.Q), false, pm + 0.1), R = node(S, P(pl.R), false, ct.rMass ?? pm);
         let id = ci * 1000;
@@ -725,7 +734,7 @@ const RJE = (() => {
       });
       chains.forEach((c, k) => {
         if (k < chains.length - 1) {
-          const node = joints[k + 1], mu = node === Pn ? (ct.pulley?.mu ?? 0.035) : node === RA ? exA.mu : exB.mu;
+          const node = joints[k + 1], mu = node === Pn ? (ct.pulley?.mu ?? 0.05175) : node === RA ? exA.mu : exB.mu;
           S.sliders.push({ a: c, b: chains[k + 1], node, mu, moved: 0, pulley: node === Pn, redirect: node !== Pn, fixed: node === Pn && !!ct.knot });
         }
       });
@@ -1256,10 +1265,10 @@ const RJ = (() => {
        where a static half-base overloaded the upper one (the block system) both halves stay under 60 m, dynamic */
     if (sys === "p") return { ...common, sys: "p", H: "50", AB: "", hA: "10", hB: "", EA: "", EB: "", dist: "27", distAuto: false, jumpAuto: false, base: [tr("dyn", "")], jump: [tr("dyn", "43")], ext: { A: null, B: null, S: null, P: { mat: "static", len: "", ang: "90", at: "ground", side: "14" } } };
     /* the inclined base: the anchor of the stopper nearly under A, 13 m below the exit: farther out the base sags onto it (studies/stop_anchor.js) */
-    if (sys === "i") return { ...common, sys: "i", H: "50", AB: "132,5", T0: "1,5", hA: "2", hB: "47", EA: "5,49", EB: "118,87", base: [tr("static", "")], stop: [tr("dyn", "")], jump: [tr("dyn", "16,75")], sH: "-12,8", sSide: "0", sAlong: "2" };
+    if (sys === "i") return { ...common, sys: "i", H: "50", AB: "132,5", T0: "1,3", hA: "2", hB: "47", EA: "5,49", EB: "118,87", base: [tr("static", "")], stop: [tr("dyn", "")], jump: [tr("dyn", "16,75")], sH: "-12,8", sSide: "0", sAlong: "2" };
     /* the block system (user, 15.12.2026): one line from the upper anchor A down to the lower anchor B, the block on it,
        tied to the upper half-base; the lower half-base runs over it into the jump rope */
-    if (BLK(sys)) return { ...common, sys, H: "50", AB: "65,5", T0: "0,35", hA: "4", hB: "45", EA: "4,68", EB: "42,48", up: "10,5", base: [tr("dyn", "")], stop: [tr("dynSoft", "")], jump: [tr("dynSoft", "16,75")] };
+    if (BLK(sys)) return { ...common, sys, H: "50", AB: "65,5", T0: "0,35", hA: "4", hB: "45", EA: "4,68", EB: "42,48", up: "10,5", base: [tr("dyn", "")], stop: [tr("dynSoft", "")], jump: [tr("dynSoft", "17,25")] };
     /* the skate block (user, 19.12.2026): the one of industrial climbing with the jump rope instead of the load. AB: between the anchors;
        up: how far the block hangs from the upper one before the jump. kn: the knot above the pulley of the block, then the rope is tensioned (T0) and no
        weight is needed; without it no tension can be set and a weight holds the block. Picked by studies/mass.js skate */
@@ -1267,7 +1276,10 @@ const RJ = (() => {
     /* A-bases (user, 15.12.2026): the jump across the wall, the anchors in the plane of the wall (offsets up and along it),
        the triangle of the bases from their lengths, the heights of the lower anchors and the distance between them; one distance
        from the wall to B1 along the ground fixes its turn, the side of B1 its mirror; the distance to B2 follows */
-    if (sys === "a") return { ...common, sys: "a", H: "50", T0: "1", T02: "1", hA: "2", yA: "0", dAh: "0", dAy: "0", AB: "85", AB2: "85", hB: "49", hB2: "49", BB: "65", wB1: "59,73", wB2: "59,7", side: "l", span: "10", base: [tr("static", "")], base2: [tr("static", "")], jump: [tr("dynSoft", "15,5")] };
+    if (sys === "a") return { ...common, sys: "a", H: "50", T0: "1", T02: "1", hA: "2", yA: "0", dAh: "0", dAy: "0", AB: "85", AB2: "85", hB: "49", hB2: "49", BB: "65", wB1: "59,73", wB2: "59,7", side: "l", span: "10", base: [tr("static", "")], base2: [tr("static", "")], jump: [tr("dynSoft", "15,25")] };
+    /* 23.12.2026, the pulley 0,85 at 180° (it was at 360°): the inclined base T0 1,5 → 1,3 kN (the base below its margin otherwise), the A-bases
+       jump rope 15,5 → 15,25 m (7,48 of 7,5 m over the ground after a failure). The wheel rule of the same day (friction by the force on the axle):
+       the block system jump rope 16,75 → 17,25 m (8,61 m over the ground of 7,5: the height was not used); the others keep every limit */
     /* the Polish rig (user, 16.12.2026): steep inclined bases, a pulley on each; the secondary bases from low anchors C to those pulleys,
        nearly level; the jump ropes hang from pulleys rolling on the secondaries. C is placed as the anchor of a stopper: along the base
        from A in plan, aside from its line, and its height */
@@ -2001,7 +2013,9 @@ const RJ = (() => {
   const JX_DEF = { mat: "dyn", len: "25", ang: "90", az: "90", across: true };
   /* the efficiency of a pulley is given for 180° (PHYSICS.md); the angle in the model is how far the rope turns. 2π here until 23.12.2026
      made a pulley 0,92 at 180° (review 23.12.2026) */
-  const muPulley = () => -Math.log(PULLEY.eta) / (2 * Math.PI);
+  /* the efficiency of a pulley is given for 180°, as the makers measure it (PHYSICS.md «КПД блочка», user 23.12.2026); μ only carries it to the
+     engine, which turns it into the loss of a wheel by the force on its axle (engine.js wheel). 2π here until 23.12.2026 made a pulley 0,92 at 180° */
+  const muPulley = () => -Math.log(PULLEY.eta) / Math.PI;
 
   /* ---------- the model of one situation ---------- */
   /* sc: { share: 0.5 (two equal contours, one counted) | 1, contours: 1 | 2, breaks, v0: m/s along the jump, h, frames, tEnd } */
@@ -4930,10 +4944,10 @@ module.exports = { materials, hlKey, rjKey, extras, extraOf, check, entry };
 module.exports = {"nylon":{"m":"PA","k":"","models":22,"makers":5,"at4":[0.0524,0.171],"p":[[1,0.0286],[2,0.0493],[3,0.0698],[4,0.08945],[5,0.10595],[6,0.11915],[8,0.14265],[10,0.1598],[12,0.1728]],"w":54,"s":26.3,"d":25},"polyester":{"m":"PES","k":"","models":22,"makers":3,"at4":[0.011,0.055],"p":[[1,0.00835],[2,0.01535],[3,0.0214],[4,0.0275],[5,0.0325],[6,0.0388],[8,0.0508],[10,0.0648],[12,0.0768]],"w":54,"s":28,"d":25},"nylonPolyester":{"m":"PES+PA","k":"","models":3,"makers":2,"at4":[0.0267,0.0307],"p":[[1,0.0096],[2,0.016],[3,0.022],[4,0.029],[5,0.036],[6,0.0463],[8,0.0686],[10,0.0836],[12,0.0966]],"w":55,"s":27,"d":25},"dyneema":{"m":"HMPE","k":"","models":4,"makers":2,"at4":[0.0111,0.031],"p":[[1,0.00365],[2,0.00745],[3,0.0112],[4,0.01443],[5,0.01733],[6,0.01927],[8,0.02292],[10,0.0252],[12,0.0279]],"w":31.5,"s":40,"d":19.7},"dyneemaPolyester":{"m":"HMPE+PES","k":"","models":3,"makers":3,"at4":[0.008,0.04],"p":[[1,0.011],[2,0.02],[3,0.027],[4,0.0312],[5,0.0347],[6,0.0371],[8,0.0415],[10,0.0459],[12,0.0486]],"w":33,"s":30,"d":20},"vectran":{"m":"HMPE+LCP","k":"","models":3,"makers":2,"at4":[0.0109,0.0225],"p":[[1,0.006],[2,0.012],[3,0.016],[4,0.02],[5,0.0239],[6,0.0279],[8,0.0328],[10,0.0368],[12,0.0407]],"w":33,"s":33,"d":20},"semistatic":{"m":"PA","k":"static","models":5,"makers":3,"at4":[0.0732,0.1061],"p":[[1,0.02961],[2,0.05446],[3,0.07555],[4,0.09443],[5,0.10851],[6,0.11795],[8,0.13504],[10,0.14726],[12,0.15664]],"w":92,"s":35.6,"d":11.6}};
 }],
 "model/SOURCE.json": [{}, function (module, exports, require) {
-module.exports = {"commit":"d18e9cdbaa0bd7dc586e12d17cb93d16c56ed064","uncommitted":[],"synced":"2026-12-23"};
+module.exports = {"commit":"1215cf5bc422df2dddef4f8c97c16d7b427768ff","uncommitted":[],"synced":"2026-12-23"};
 }],
 "package.json": [{}, function (module, exports, require) {
-module.exports = {"version":"0.2.0"};
+module.exports = {"version":"0.4.0"};
 }],
 "src/ropejump.js": [{"./engines.js":"src/engines.js","./text.js":"src/text.js","./schema.js":"src/schema.js","./materials.js":"src/materials.js"}, function (module, exports, require) {
 "use strict";
