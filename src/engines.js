@@ -9,4 +9,4 @@ const RJ = require("../model/rj/rig.js"), ZIP = require("../model/zip/engine.js"
 RJ.setData(DATA);
 /* f in the language of the texts asked for */
 const speak = (lang, f) => { const was = RJ_LANG.lang; RJ_LANG.set(lang); try { return f(); } finally { RJ_LANG.set(was); } };
-module.exports = { PHYS, DATA, RJE, RJ, RJ_ROPES, RJ_ROPE_ORDER, RJ_WEB_NAMES, ZIP, ZIPM, IND, HL: require("../model/highline.js")(DATA), HLE: require("../model/engine.js"), speak };
+module.exports = { PHYS, DATA, RJE, RJ, RJ_ROPES, RJ_ROPE_ORDER, RJ_WEB_NAMES, ZIP, ZIPM, IND, HL: require("../model/highline.js")(DATA), HLE: require("../model/engine.js"), speak, lang: () => RJ_LANG.lang };

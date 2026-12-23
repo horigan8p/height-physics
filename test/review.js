@@ -14,4 +14,13 @@ const titles = r => r.remarks.map(x => x.title);
   ok("the jump with tracking is held to the room of a normal jump", t.clearance_m < 12 && r.remarks.some(x => x.level === "danger" && /tracking/.test(x.title) && /ground/.test(x.title)));
   ok("and it is not called a failure", !r.remarks.some(x => /fail/i.test(x.title) && x.text.includes(t.name))); }
 
+/* rope jumping: what the interface adds to the model */
+{ const P = lang => H.ropeJump({ system: "pendulum", lang, rig: { exitToAnchor_m: 12, anchorAAboveExit_m: 10, pendulumExtension: null, jumpRope: [{ material: "dyn", length_m: 25 }] } });
+  const r = sound("a pendulum that swings back to the wall", P()), n = r.jumps[0], w = r.remarks.find(x => x.todo === "wall");
+  ok("back to the wall in a normal jump: closer than 1.5 m", n.backToWall_m < 1.5);
+  ok("is a remark, a dangerous one", w && w.level === "danger" && w.title === (n.backToWall_m <= 0 ? "Hit on the wall" : "Close to the wall") && w.text.includes(n.name) && (n.backToWall_m <= 0 ? /hits the wall/ : /1\.5 m/).test(w.text));
+  ok("in Spanish and Russian", /pared/.test(P("es").result.remarks.find(x => x.todo === "wall")?.title) && /стен/.test(P("ru").result.remarks.find(x => x.todo === "wall")?.title));
+  const far = sound("a pendulum far from the wall", H.ropeJump({ system: "pendulum" }));
+  ok("no such remark when the jumper stays away from the wall", far.jumps[0].backToWall_m > 1.5 && !far.remarks.some(x => x.todo === "wall")); }
+
 done("review");

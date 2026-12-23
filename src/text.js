@@ -1,0 +1,15 @@
+"use strict";
+/* Texts of the remarks the interface adds to those of the model. As in the model (model/rj/lang.js), the Russian text is the key: say("Текст {0} м", fmt(x)) */
+const { lang } = require("./engines.js");
+const TEXT = {
+  "Удар о стену": { en: "Hit on the wall", es: "Golpe contra la pared" },
+  "Близко к стене": { en: "Close to the wall", es: "Cerca de la pared" },
+  "{0}: через {1} с после прыжка прыгун проходит в {2} м от стены под экзитом со скоростью {3} м/с. Ближе {4} м мы считаем возвратом к стене.": {
+    en: "{0}: {1} s after the jump the jumper passes {2} m from the wall under the exit, at {3} m/s. Closer than {4} m counts as a swing back to the wall.",
+    es: "{0}: {1} s después del salto la persona pasa a {2} m de la pared bajo la salida, a {3} m/s. A menos de {4} m lo contamos como regreso a la pared." },
+  "{0}: через {1} с после прыжка прыгун возвращается к стене под экзитом и бьётся о неё со скоростью {2} м/с.": {
+    en: "{0}: {1} s after the jump the jumper swings back and hits the wall under the exit at {2} m/s.",
+    es: "{0}: {1} s después del salto la persona vuelve y golpea la pared bajo la salida a {2} m/s." },
+};
+const say = (text, ...v) => { const l = lang(), t = l === "ru" ? text : TEXT[text]?.[l] ?? text; return t.replace(/\{(\d+)\}/g, (a, i) => v[i] ?? a); };
+module.exports = { say, TEXT };
