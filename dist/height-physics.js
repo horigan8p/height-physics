@@ -4777,7 +4777,7 @@ const all = "p h i b s a pl", RIG = {
   knotAt_pct: ["kPos", n("With \"extended\": where the knot is on the base, per cent from A. Without it, across from the exit.", 1, 99), "h i"],
   exitToKnot_m: ["dist", n("Inclined bases with \"knot\": from the exit to the knot. Without it, 0.85 of the jump rope.", 0.1, 3000), "i"],
   jumpExtension: ["ext.J", o("With \"extended\": the rest of the jump rope from the knot to its own anchor.", { material: mat("Rope."), length_m: n("Its length.", 0.1, 3000), angle_deg: n("From the vertical: 0 straight up, 90 level.", 0, 180, 90), planAngle_deg: n("In plan from the direction A to B: 90 across the base towards the wall, -90 away. Without it the angle is found so that the knot is loaded across the base.", -180, 180) }, ["material", "length_m"]), "h i pl"],
-  stopper: ["stop", section("Inclined bases: the stopper. Without it, static rope of 1.15 of the jump rope.", LAST), "i"],
+  stopper: ["stop", section("Inclined bases: the stopper. Without it, static rope of 1.15 of the jump rope; with the exit above 50 m no longer than 0.8 of its height less the jump rope, and not shorter than 3 m.", LAST), "i"],
   stopperAnchorAlong_m: ["sAlong", n("Anchor of the stopper (Polish rig: anchor C of the secondary) along the base from A in plan.", -3000, 3000), "i pl"],
   stopperAnchorAside_m: ["sSide", n("The same anchor aside from the line of the base, positive towards the exit.", -3000, 3000), "i pl"],
   stopperAnchorAboveExit_m: ["sH", n("Anchor of the stopper above the exit; negative: below.", -1000, 1000), "i"],

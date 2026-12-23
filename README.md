@@ -99,7 +99,7 @@ console.log(calculate("highline", { tension_kN: 2, segments: [{ length_m: 60, ma
 
 Every answer is `{ ok: true, kind, model, notice, result }` or `{ ok: false, kind, errors: [{ path, message }] }`. `model` says which version of the source was used. `notice` is the warning above in one sentence: show it next to the numbers. A value that does not exist is `null`.
 
-**Units and directions.** Names end in `_m`, `_kN`, `_kg`, `_g` (multiples of gravity), `_g_per_s`, `_mps`, `_kmh`, `_s`, `_deg`, `_pct`. A force at an anchor is the force along the rope unless it is called horizontal or vertical.
+**Units and directions.** Names end in `_m`, `_kN`, `_kg`, `_g` (multiples of gravity), `_g_per_s`, `_mps`, `_kmh`, `_s`, `_deg`, `_pct`. A force at an anchor is the force along the rope unless it is called horizontal or vertical. Where a rope goes on over the anchor to another one (an extension, a redirect, a control rope from below), it is the force of both strands of the rope together on the anchor.
 
 ### highline
 
@@ -133,7 +133,7 @@ Systems: `pendulum`, `horizontal`, `inclined`, `block`, `skateblock`, `aBases`, 
 
 ### ropeAccess
 
-Systems: `trolley`, `deviation`, `crossHaul`, `skateblock`, `offPlane`. Give the place of the load (`load`) or the unloaded lengths of the ropes (`ropes_m`). `atAsked: false` means that the load cannot be held where you asked, and `load_m` is where it hangs. `toHaul_kN` and `toLower_kN` include the friction of the pulleys. `contourBreaks` is the failure of one of two systems: the rest afterwards and the peak.
+Systems: `trolley`, `deviation`, `crossHaul`, `skateblock`, `offPlane`. Give the place of the load (`load`) or the unloaded lengths of the ropes (`ropes_m`). `atAsked: false` means that the load cannot be held where you asked, and `load_m` is where it hangs. On a trolley the place along the carrying rope is where its control ropes or the hands hold it: `atAsked` stays `true` without a control rope, and a remark says whether it rolls away when let go. `toHaul_kN` and `toLower_kN` include the friction of the pulleys. `contourBreaks` is the failure of one of two systems: the rest afterwards and the peak.
 
 ### Remarks
 
