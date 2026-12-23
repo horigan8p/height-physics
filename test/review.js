@@ -23,4 +23,11 @@ const titles = r => r.remarks.map(x => x.title);
   const far = sound("a pendulum far from the wall", H.ropeJump({ system: "pendulum" }));
   ok("no such remark when the jumper stays away from the wall", far.jumps[0].backToWall_m > 1.5 && !far.remarks.some(x => x.todo === "wall")); }
 
+{ const P = lang => H.ropeJump({ system: "pendulum", lang, rig: { exitHeight_m: 20, exitToAnchor_m: 8, anchorAAboveExit_m: 2, pendulumExtension: null, jumpRope: [{ material: "m", length_m: 12 }] }, materials: [{ id: "m", kind: "rope", curve: [[100, 0.1]], weight_g_per_m: 1 }] });
+  const r = sound("a rope far too light for its stiffness", P()), u = r.remarks[0];
+  ok("the calculation diverges", r.jumps[0].unstable === true);
+  ok("and the first remark says not to trust the numbers", u && u.level === "danger" && u.todo === "unstable" && /diverged/.test(u.title) && u.text.includes(r.jumps[0].name));
+  ok("in Spanish and Russian", P("es").result.remarks[0].todo === "unstable" && /[А-Яа-я]/.test(P("ru").result.remarks[0].text));
+  ok("not in a sound jump", !H.ropeJump({ system: "pendulum" }).result.remarks.some(x => x.todo === "unstable")); }
+
 done("review");

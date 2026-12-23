@@ -121,7 +121,7 @@ A segment has `main` and `backup`, each a material id or a list of pieces in a r
 
 Systems: `pendulum`, `horizontal`, `inclined`, `block`, `skateblock`, `aBases`, `polish`. `jumps[0]` is the normal jump, then come the failures (one of the two systems fails, a stopper fails and so on) and the jump with a run-up. A rig is taken as two equal systems, and `ropes_kN` is the force in one rope of one system.
 
-`fall_m` is from the exit to the lowest point, for the same point of the body. `clearance_m` is what remains under the feet. `peak_kN` is the whole force on the jumper. `backToWall_m` is the smallest distance to the wall on the way back; closer than 1.5 m or 5 % of the jump rope, whichever is more, in the normal jump is a remark of the level `danger` (`todo: "wall"`). With `series: true` each jump also has its curves in time and the path of the jumper.
+`fall_m` is from the exit to the lowest point, for the same point of the body. `clearance_m` is what remains under the feet. `peak_kN` is the whole force on the jumper. `backToWall_m` is the smallest distance to the wall on the way back; closer than 1.5 m or 5 % of the jump rope, whichever is more, in the normal jump is a remark of the level `danger` (`todo: "wall"`). A jump whose calculation diverged has `unstable: true`, and the first remark says so (`todo: "unstable"`): its numbers mean nothing. With `series: true` each jump also has its curves in time and the path of the jumper.
 
 ### zipline
 

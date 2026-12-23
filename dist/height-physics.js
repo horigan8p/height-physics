@@ -5011,10 +5011,12 @@ function ropeJump(input) {
     const n = o.runs[0], near = Math.max(RJ.LIMITS.WALL[0], RJ.LIMITS.WALL[1] * o.g.Lj), fmt = RJ.fmt;
     const wall = Number.isFinite(n.wall) && n.wall < near ? [{ level: "danger", title: say(n.wall <= 0 ? "Удар о стену" : "Близко к стене"), text: n.wall <= 0 ? say("{0}: через {1} с после прыжка прыгун возвращается к стене под экзитом и бьётся о неё со скоростью {2} м/с.", n.name, fmt(n.wallT), fmt(n.wallV || 0))
       : say("{0}: через {1} с после прыжка прыгун проходит в {2} м от стены под экзитом со скоростью {3} м/с. Ближе {4} м мы считаем возвратом к стене.", n.name, fmt(n.wallT), fmt(n.wall), fmt(n.wallV || 0), fmt(near)), todo: "wall" }] : [];
+    /* a run that diverged (blowup): its numbers mean nothing, and the remarks made from them neither */
+    const lost = [...o.runs, o.runup].filter(r => r.blowup), unstable = lost.length ? [{ level: "danger", title: say("Расчёт разошёлся"), text: say("{0}: модель не справилась с этой навеской, числам не верьте. Так бывает, когда своя верёвка слишком лёгкая для своей жёсткости: проверьте её вес и кривую.", lost.map(r => r.name).join(", ")), todo: "unstable" }] : [];
     return { ok: true, result: {
       rig: { system: input.system, ...show(st) }, fromDefaults: Object.keys(show(st)).filter(k => !(k in rig)),
       jumps: [...o.runs, o.runup].map(run),
-      remarks: [...o.rate.issues.map(i => ({ level: LEVEL[i.level] ?? "danger", title: plain(i.title), text: plain(i.text), ...(i.todo ? { todo: plain(i.todo) } : {}) })), ...wall, ...(o.g.warn || []).map(w => ({ level: "caution", title: plain(w.title), text: plain(w.text) })).filter(w => !o.rate.issues.some(i => plain(i.title) === w.title))],
+      remarks: [...unstable, ...o.rate.issues.map(i => ({ level: LEVEL[i.level] ?? "danger", title: plain(i.title), text: plain(i.text), ...(i.todo ? { todo: plain(i.todo) } : {}) })), ...wall, ...(o.g.warn || []).map(w => ({ level: "caution", title: plain(w.title), text: plain(w.text) })).filter(w => !o.rate.issues.some(i => plain(i.title) === w.title))],
       clearanceAsked_m: { normal: o.rate.needN, failure: o.rate.needF },
     } };
   } finally { if (mine.length) RJ.setData(DATA); }
@@ -5034,6 +5036,10 @@ const TEXT = {
   "{0}: через {1} с после прыжка прыгун возвращается к стене под экзитом и бьётся о неё со скоростью {2} м/с.": {
     en: "{0}: {1} s after the jump the jumper swings back and hits the wall under the exit at {2} m/s.",
     es: "{0}: {1} s después del salto la persona vuelve y golpea la pared bajo la salida a {2} m/s." },
+  "Расчёт разошёлся": { en: "The computation diverged", es: "El cálculo se desbarató" },
+  "{0}: модель не справилась с этой навеской, числам не верьте. Так бывает, когда своя верёвка слишком лёгкая для своей жёсткости: проверьте её вес и кривую.": {
+    en: "{0}: the model could not handle this rig, do not trust the numbers. This happens when a rope of your own is too light for its stiffness: check its weight and curve.",
+    es: "{0}: el modelo no pudo con este montaje, no confíes en los números. Pasa cuando una cuerda propia es demasiado liviana para su rigidez: revisá su peso y su curva." },
 };
 const say = (text, ...v) => { const l = lang(), t = l === "ru" ? text : TEXT[text]?.[l] ?? text; return t.replace(/\{(\d+)\}/g, (a, i) => v[i] ?? a); };
 module.exports = { say, TEXT };

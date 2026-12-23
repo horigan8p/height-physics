@@ -10,6 +10,10 @@ const TEXT = {
   "{0}: через {1} с после прыжка прыгун возвращается к стене под экзитом и бьётся о неё со скоростью {2} м/с.": {
     en: "{0}: {1} s after the jump the jumper swings back and hits the wall under the exit at {2} m/s.",
     es: "{0}: {1} s después del salto la persona vuelve y golpea la pared bajo la salida a {2} m/s." },
+  "Расчёт разошёлся": { en: "The computation diverged", es: "El cálculo se desbarató" },
+  "{0}: модель не справилась с этой навеской, числам не верьте. Так бывает, когда своя верёвка слишком лёгкая для своей жёсткости: проверьте её вес и кривую.": {
+    en: "{0}: the model could not handle this rig, do not trust the numbers. This happens when a rope of your own is too light for its stiffness: check its weight and curve.",
+    es: "{0}: el modelo no pudo con este montaje, no confíes en los números. Pasa cuando una cuerda propia es demasiado liviana para su rigidez: revisá su peso y su curva." },
 };
 const say = (text, ...v) => { const l = lang(), t = l === "ru" ? text : TEXT[text]?.[l] ?? text; return t.replace(/\{(\d+)\}/g, (a, i) => v[i] ?? a); };
 module.exports = { say, TEXT };

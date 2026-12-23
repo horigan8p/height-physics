@@ -78,10 +78,12 @@ function ropeJump(input) {
     const n = o.runs[0], near = Math.max(RJ.LIMITS.WALL[0], RJ.LIMITS.WALL[1] * o.g.Lj), fmt = RJ.fmt;
     const wall = Number.isFinite(n.wall) && n.wall < near ? [{ level: "danger", title: say(n.wall <= 0 ? "Удар о стену" : "Близко к стене"), text: n.wall <= 0 ? say("{0}: через {1} с после прыжка прыгун возвращается к стене под экзитом и бьётся о неё со скоростью {2} м/с.", n.name, fmt(n.wallT), fmt(n.wallV || 0))
       : say("{0}: через {1} с после прыжка прыгун проходит в {2} м от стены под экзитом со скоростью {3} м/с. Ближе {4} м мы считаем возвратом к стене.", n.name, fmt(n.wallT), fmt(n.wall), fmt(n.wallV || 0), fmt(near)), todo: "wall" }] : [];
+    /* a run that diverged (blowup): its numbers mean nothing, and the remarks made from them neither */
+    const lost = [...o.runs, o.runup].filter(r => r.blowup), unstable = lost.length ? [{ level: "danger", title: say("Расчёт разошёлся"), text: say("{0}: модель не справилась с этой навеской, числам не верьте. Так бывает, когда своя верёвка слишком лёгкая для своей жёсткости: проверьте её вес и кривую.", lost.map(r => r.name).join(", ")), todo: "unstable" }] : [];
     return { ok: true, result: {
       rig: { system: input.system, ...show(st) }, fromDefaults: Object.keys(show(st)).filter(k => !(k in rig)),
       jumps: [...o.runs, o.runup].map(run),
-      remarks: [...o.rate.issues.map(i => ({ level: LEVEL[i.level] ?? "danger", title: plain(i.title), text: plain(i.text), ...(i.todo ? { todo: plain(i.todo) } : {}) })), ...wall, ...(o.g.warn || []).map(w => ({ level: "caution", title: plain(w.title), text: plain(w.text) })).filter(w => !o.rate.issues.some(i => plain(i.title) === w.title))],
+      remarks: [...unstable, ...o.rate.issues.map(i => ({ level: LEVEL[i.level] ?? "danger", title: plain(i.title), text: plain(i.text), ...(i.todo ? { todo: plain(i.todo) } : {}) })), ...wall, ...(o.g.warn || []).map(w => ({ level: "caution", title: plain(w.title), text: plain(w.text) })).filter(w => !o.rate.issues.some(i => plain(i.title) === w.title))],
       clearanceAsked_m: { normal: o.rate.needN, failure: o.rate.needF },
     } };
   } finally { if (mine.length) RJ.setData(DATA); }
