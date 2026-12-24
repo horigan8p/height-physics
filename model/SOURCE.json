@@ -1,14 +1,14 @@
 {
  "project": "highline-calc",
  "physics": {
-  "version": "0.4.1",
-  "print": "a4ec20a09fe7",
+  "version": "0.6.0",
+  "print": "fff5c1f39a62",
   "numbers": "03e90eb012c3"
  },
- "commit": "8901a6ad364841631a50cd012597f04de33f2e66",
- "commitDate": "2026-12-23T23:27:15+00:00",
+ "commit": "8dcc21a44fd920bbc722572901fc8c431d008265",
+ "commitDate": "2026-12-23T23:59:54+00:00",
  "uncommitted": [],
- "synced": "2026-12-23",
+ "synced": "2026-12-24",
  "files": {
   "phys.js": {
    "from": [
@@ -92,14 +92,14 @@
     "calc/ind/engine.js"
    ],
    "how": "copied byte for byte",
-   "sha256": "22915a087173c88f920dc2c5706a5949042952c9ee1604c7ef20c5824a88e70a"
+   "sha256": "bc3f8b70d3b9683c0c8bcfd0d8f2eb3a4d22b58fe9a396de5db94581a1245b8b"
   },
   "ind/tests/unit.js": {
    "from": [
     "calc/ind/tests/unit.js"
    ],
    "how": "copied byte for byte",
-   "sha256": "e03ab2d905c2841e6858123ceb70532793cf2f3db6ca2984dc2b4be22763931c"
+   "sha256": "02a9c3b6e421d9701537622c75d9ee1280cce4149b0077b11c689a86dbab6cbd"
   },
   "rj/studies/track_gps.js": {
    "from": [
@@ -159,7 +159,7 @@
     "calc/rj/lang/es.zip.json"
    ],
    "how": "only the texts of the engines",
-   "sha256": "93d933853344dcd6e59fd6d4807474df7a2e68f5ae11dad4fcf58c5d4987f4e6"
+   "sha256": "0bb8824f63ac8992294574080a652cea8b71b1fba369bb85859617b118c850c1"
   },
   "fixtures.json": {
    "from": [

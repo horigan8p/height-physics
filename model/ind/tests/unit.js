@@ -161,5 +161,10 @@ for (const sys of I.BELOW) {
 }
 { const s = base("cross", { below: true, eta: 97 }), o = I.solve(s), r = o.redir.l; ok("pulley under a rope straight down to the load takes twice", I.left(97, Math.PI), 0.97, 1e-9); ok("cross: below with a 97 % pulley", r.k, I.left(97, r.turn * rad), 1e-12); }
 ok("most places can be had", held / (many / 2) > 0.5, true);
+/* the review of 23.12.2026: out of reach, the load goes to the reachable place nearest to the one asked for, not to the first one lower */
+{ const t = I.place({ ...I.defaults("tri"), D: 18.7, hA: 13, hB: 9.2, xC: 6.3, zC: 10.1, hC: 11.3 }, 14.99, 6.19, 0.48), o = I.solve(t); ok("off plane out of reach: as high as asked, in the plane of A and B", o.load[1], 6.19, 0.01); ok("off plane out of reach: moved 0,48 m aside, not 1,8 m down", Math.hypot(o.load[1] - 6.19, o.load[2] - 0.48), 0.48, 0.01); }
+{ let worse = 0; for (let i = 0; i < 60; i++) { const r = k => ((i * 7919 + k * 104729) % 1000) / 1000, s = { ...I.defaults("tri"), D: 10 + 15 * r(1), hA: 6 + 8 * r(2), hB: 6 + 8 * r(3), xC: 2 + 10 * r(4), zC: 3 + 8 * r(5), hC: 4 + 8 * r(6) }, P = [s.D * (0.2 + 0.6 * r(7)), 2 + 6 * r(8), 0.2 + 2 * r(9)], t = I.place(s, ...P), o = I.solve(t); if (o.down || o.near) continue;
+  const miss = Math.hypot(o.load[1] - P[1], o.load[2] - P[2]); for (const z of [P[2], P[2] / 2, 0]) { const q = I.solve(I.place(s, P[0], P[1], z)); if (!q.down && Math.hypot(q.load[1] - P[1], q.load[2] - P[2]) < miss - 0.05) worse++; } }
+  ok("off plane: no nearer place asked another way", worse, 0, 0); }
 console.log(`ind unit: ${n - bad} of ${n}; buttons ${pressed}; random ${many}, on the ground ${grounded}, worst balance ${worst.toExponential(1)}, ${((performance.now() - t0) / many).toFixed(1)} ms each`);
 process.exit(bad ? 1 : 0);

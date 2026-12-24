@@ -119,6 +119,7 @@ const INDF = {
   pulleyEfficiency_pct: ["eta", n("Of the pulleys at a turn of 180 degrees; 42 is a bare carabiner and counts as rubbing along the arc.", 20, 99), "trolley guy cross skate tri"],
   controlFromBelow: ["below", b("The controlled ropes turn over a pulley at their anchor down to a descender on the ground.", false), "trolley guy cross tri"],
   leftControl: ["left", b("Trolley: a control rope from the left.", true), "trolley"], rightControl: ["right", b("Trolley: a control rope from the right.", true), "trolley"],
+  deviceHolds_kN: ["hold", n("Slip: the pull at which a rope starts to run through its descender or belay device (a slow pull, as the makers give it). When given, a rope pulled harder runs until its pull falls to this, at rest and after a contour breaks; a pulley at the anchor of a rope controlled from below takes its part of the pull off the device. Not given: the ropes never run.", 0.5, 15), "trolley guy cross skate tri"],
   haulRatio: ["gain", { type: "number", enum: [1, 3, 6], description: "Mechanical advantage of the haul system on the rope: 1, 3 or 6.", default: 3 }, "trolley guy cross skate tri"], people: ["men", { type: "integer", enum: [1, 2, 3, 4], description: "How many people pull.", default: 1 }, "trolley guy cross skate tri"],
 };
 INDF.people[1].type = "number";
