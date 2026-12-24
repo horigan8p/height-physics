@@ -269,7 +269,7 @@
           "type": "array",
           "minItems": 1,
           "maxItems": 20,
-          "description": "Inclined bases: the stopper. Without it, static rope of 1.15 of the jump rope. [inclined]",
+          "description": "Inclined bases: the stopper. Without it, static rope of 1.15 of the jump rope; with the exit above 50 m no longer than 0.8 of its height less the jump rope, and not shorter than 3 m. [inclined]",
           "items": {
             "type": "object",
             "description": "A section of rope.",

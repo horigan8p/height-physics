@@ -197,8 +197,8 @@ function weakest(cfg, cut) {
   return known.length ? known.reduce((a, k) => MODELS[k].s < MODELS[a].s ? k : a) : null;
 }
 const cutsOf = r => r.cut.map((c, i) => ({ c, i })).filter(o => o.c);
-/* how fast the pull grows, from the weight to the peak: a catch on a spring, the time is a quarter of its swing; the spring is how far
-   the line gives between standing and the lowest point (user, 15.12.2026) */
+/* from standing on the same webbing as in the fall (review 23.12.2026: from `force`, standing on the stiffer webbing ×1,5–2,5, the rise came out
+   2–9 % slower; height-physics counted it so since 0.1.2) */
 function onsetOf(cfg, o, stand) {
   const W = cfg.mass * G / 1000, dF = o.leash - W, dx = o.sag - stand.sag;
   if (!(dF > 0) || !(dx > 0.01)) return NaN;

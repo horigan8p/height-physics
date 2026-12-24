@@ -23,7 +23,7 @@ var ZIP = (() => {
   const bundle = (c, n) => n === 1 ? c : { ...c, gm: c.gm * n, pts: c.pts.map(([F, e]) => [F * n, e]) };
   /* what is left of the strength where the line is fixed, %: clamps on steel, knots on a rope */
   const ENDS = { steel: 80, rope: 65 }, endsOf = cable => CABLES[cable].kind === "steel" ? ENDS.steel : ENDS.rope;
-  /* mu: rolling resistance as a share of the force on the trolley; vmax m/s; wll: working load, kN */
+  /* mu: rolling resistance as a share of the force on the trolley; vmax km/h; wll: working load, kN */
   const TROLLEYS = {
     small: { name: "Petzl Tandem Speed", kg: 0.27, mu: 4, vmax: 72, wll: 10, dmax: 13 },
     trac: { name: "Petzl TRAC", kg: 0.49, mu: 3, vmax: 90, wll: 1.4, dmax: 13 },

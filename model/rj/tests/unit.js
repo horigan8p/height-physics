@@ -179,6 +179,26 @@ function run(RJ, RJE, RJPre) {
     ok("the rope slows the tracking down", at(b, 200)[0] < 0.9 * at(f, 200)[0] && at(b, 300)[1] > at(f, 300)[1]);
     ok("tracking grows with the air flow: next to nothing in the first 20 m, a lot by 200", at(f, 20)[0] - at(n, 20)[0] < 1 && at(f, 200)[0] - at(n, 200)[0] > 25);
     ok("tracking goes on through a short jerk of the slack rope and ends when the rope holds", (() => { const p = { ...RJ.defaults("p"), H: "404", dist: "176", hA: "5", jump: [{ mat: "dynSoft", len: "220" }], track: true, glide: "1,1" }, g = RJ.geometry(p), r = RJE.run(RJ.config(p, g, { ...RJ.jumpsOf(p).find(j => j.id === "track"), h: 4 })); return r.trackEnd > 6 && r.trackEnd < r.tPeak; })()); }
+  /* ---------- the review of 23.12.2026 (height-physics 0.1.1): each case gave a wrong answer before ---------- */
+  { const st = { ...RJ.defaults("i"), att: "knot", distAuto: false, dist: "30", jump: [{ mat: "dynSoft", len: "16,75" }] }, g = RJ.geometry(st);
+    ok("review: inclined, knot further than the jump rope reaches: refused, not 39 G", g.errors.length === 1 && g.fixJump >= 30 / 0.98); }
+  { const st = { ...RJ.defaults("i"), att: "knot", EA: "40", EB: "90", jump: [{ mat: "dynSoft", len: "30" }] }, g = RJ.geometry(st);
+    ok("review: inclined, knot, anchor A further than the knot: the point is found down the base", !g.errors.length && near(g.dist, 25.5, 1e-9) && g.tP > 0); }
+  { const st = { ...RJ.defaults("i"), att: "knot", EA: "70", EB: "120", jump: [{ mat: "dynSoft", len: "30" }] }, g = RJ.geometry(st);
+    ok("review: inclined, knot, the base too far: the longer jump rope asked for reaches its nearest point", g.errors.length === 1 && 0.85 * g.fixJump >= 66 && g.fixJump < 0.85 * 120); }
+  { const st = { ...RJ.defaults("h"), runup: "0" }, j = RJ.jumpsOf(st);
+    ok("review: a run-up of 0 m/s stays 0, empty is 3", j[j.length - 1].v0 === 0 && RJ.jumpsOf({ ...st, runup: "" }).slice(-1)[0].v0 === 3); }
+  { const st = RJ.defaults("p"), g = RJ.geometry(st), c = RJ.config(st, g, RJ.jumpsOf(st)[0]), m = c.contours[0].jump.tramos[0].mat;
+    c.contours[0].jump.tramos[0].mat = { ...m, gm: 1e-6 }; c.tEnd = 1;
+    ok("review: a rope far too light for its stiffness is a run that went wrong, not a number", RJE.run(c).blowup === true); }
+  { const st = { ...RJ.defaults("h"), track: true, glide: "1,9", needN: "12", needNp: "0", needF: "5", needFp: "0" }, o = RJ.evaluate(st), t = o.runs.find(r => r.id === "track"), n = o.runs[0];
+    ok("review: the jump with tracking is not a failure", t && !o.rate.issues.some(i => /обрыв/i.test(i.title) && i.text.includes(t.name)));
+    ok("review: the jump with tracking needs the room of a normal jump: 10,3 m against 12", t.clear < 12 && n.clear > 12 && o.rate.issues.some(i => i.level === 3 && i.title === "Мало запаса до земли в прыжке с тречкой"));
+    ok("review: the loads of the jump with tracking are held to the margins of a normal jump", o.rate.rows.find(r => r.name === "База").load >= t.ropes.base - 1e-9); }
+  { const st = { ...RJ.defaults("pl"), att: "knot" }, o = RJ.evaluate(st), n = o.runs[0], row = o.rate.rows.find(r => r.name === "Блочок на основной");
+    ok("review: Polish rig, knot: the pulley on the main base carries what Q does, not the knot R", row && n.pulleyQ < n.pulleyR && near(row.load, n.pulleyQ, 1e-9));
+    const W = RJ.num(st.mass) * require("../../phys.js").G / 1000, runs = o.runs.map(r => ({ ...r, rq: r === n ? { gap: 0, hit: { v: 2, F: 0.8 * W, t: 3, after: 0.8 * W } } : null }));
+    ok("review: Polish rig: the hit of the pulley is in G of the half of the jumper a normal jump counts", RJ.join(st, [...runs, o.runup]).rate.issues.some(i => i.todo === "rq" && i.title === "Блочок прыжковой бьёт в узел вторичной")); }
   return out;
 }
 module.exports = { run };

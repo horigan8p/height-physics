@@ -18,7 +18,7 @@ var IND = (() => {
   };
   /* SLIP, STIFF: the rope begins to run through an I'D S, and the handle is hard to move (tests by Petzl); ONE, TWO: working load of an I'D S, kg; HAND: what a person pulls with
      both hands, kg (Petzl: 20–40); SAG: the least sag under a load in the middle, of the span (ICOP, annex L); GRIP: what a hanging person holds himself on the rope with, kg; KNOTTED: rope with knots, kN */
-  const LIMITS = { STIFF: 5, SLIP: 6.4, ONE: 150, TWO: 250, HAND: 40, SAG: 0.1, GRIP: 20, KNOTTED: 15, TMAX: 12, KNOTS: 2, eta: [20, 99], spare: [0.02, 5], from: [0.5, 99.5], xC: [-50, 150], zC: [0.5, 60], hC: [0.3, 120], D: [2, 100], hA: [1, 120], hB: [0.3, 120], mass: [10, 500], low: [0, 5], men: [1, 4] };
+  const LIMITS = { STIFF: 5, SLIP: 6.4, ONE: 150, TWO: 250, HAND: 40, SAG: 0.1, GRIP: 20, KNOTTED: 15, TMAX: 12, KNOTS: 2, eta: [20, 99], spare: [0.02, 5], from: [0.5, 99.5], xC: [-50, 150], zC: [0.5, 60], hC: [0.3, 120], D: [2, 100], hA: [1, 120], hB: [0.3, 120], mass: [10, 500], low: [0, 5], men: [1, 4], hold: [0.5, 15] };
   /* what the pull of the hands becomes at the rope: 3:1 through an I'D S, which lets a third through (33 %, RopeLab), a pulley 90 %; 6:1 is one more pulley on the tail */
   const ETA = 0.9, ID = 0.33, GAIN = { 1: ID, 3: 1 + ETA + ETA * ID, 6: (1 + ETA + ETA * ID) * (1 + ETA) };
 
@@ -28,6 +28,12 @@ var IND = (() => {
     71: [ruN("втулка вместо подшипника"), "Petzl FIXE, MOBILE"], 65: [ruN("ролик в карабине"), "Petzl ULTRALÉGÈRE"], 42: [ruN("карабин без блочка"), ""],
   };
   const CARABINER = 42;
+  /* the force at which the rope begins to run through the device that holds it, kN (user, 23.12.2026; the data and their sources: SLIP.md): slow pulls, the least where the sources
+     differ. As the pulleys: chosen from the list or one's own number. PEAK: in a jerk the force gets that much over it (I'D S: 1,2–1,4 by Petzl) */
+  const GRIPS = {
+    8.5: ruN("Petzl MAESTRO S, верёвка 10 мм"), 8.4: ruN("Petzl I'D L, верёвка 12,5 мм"), 7.3: ruN("CMC CLUTCH, верёвка 10,5–11 мм"), 6.4: ruN("Petzl I'D S, верёвка 11 мм"), 5: ruN("Petzl I'D S, верёвка 10,5 мм; ISC D4"),
+    3.9: ruN("CMC MPD, верёвка 11 мм"), 3.8: ruN("Petzl I'D S, мягкая новая верёвка 11 мм"), 2.3: ruN("Petzl SHUNT, верёвка 10,5–11 мм"),
+  }, PEAK = 1.4;
   /* what is left of the tension behind a pulley that turns the rope by so many radians while it runs. A wheel loses in its axle, by the force on it: T1 − T2 = c·|T1 + T2|, c from
      the figure at 180°. A carabiner rubs along the arc: e^(−μθ). */
   function left(eta, turn) {
@@ -275,13 +281,46 @@ var IND = (() => {
   function place3(s, P) {
     const { A, B, C } = anchors3(s), d = (a, b) => V3.len(V3.sub(a, b)), len = (v, T) => v / (1 + strain(T)), ok = p => { const q = forces3(s, p); return q && Math.max(q.l, q.r, q.g) <= LIMITS.TMAX && Math.min(d(q.V, C), d(q.V, B), d(p, A)) > 0.6 ? q : null; }, edge = 0.02 * s.D;
     const x = clampTo(P[0], [edge, s.D - edge]), z = Math.max(0.002 * s.zC, P[2] ?? 0); let y = Math.max(s.low + 0.001, P[1]);
-    /* not out of reach: first lower, then nearer to the plane of A and B */
-    for (const kz of [1, 0.95, 0.9, 0.8, 0.7, 0.6, 0.5, 0.35, 0.2, 0.1, 0.03]) {
+    /* not out of reach: the reachable point nearest to the one asked for, lower or nearer to the plane of A and B (review 23.12.2026: the first one lower was taken,
+       1–2 m under a place that a little nearer to the plane could hold) */
+    let best = null;
+    /* 0: in the plane of A and B, the rope to C slack */
+    for (const kz of [1, 0.95, 0.9, 0.8, 0.7, 0.6, 0.5, 0.35, 0.2, 0.1, 0.03, 0]) {
+      if (best && z * (1 - kz) >= best.miss) break;
       const at = Y => [x, Y, z * kz]; let Y = y, q = ok(at(Y)); if (!q) { let hi = Y, lo = null; for (let i = 1; i <= 30; i++) { const c = Y - (Y - s.low) * i / 30; if (ok(at(c))) { lo = c; break; } hi = c; } if (lo === null) continue; for (let i = 0; i < 30; i++) { const c = (lo + hi) / 2; if (ok(at(c))) lo = c; else hi = c; } Y = lo; q = ok(at(Y)); }
-      return { ...s, L: { l: len(d(at(Y), A), q.l), r: len(d(at(Y), q.V) + d(q.V, B), q.r), g: len(d(q.V, C), q.g) } };
+      const miss = Math.hypot(y - Y, z * (1 - kz));
+      if (!best || miss < best.miss) best = { miss, P: at(Y), q };
+      if (miss < 1e-9) break;
     }
+    if (best) { const { P: p, q } = best; return { ...s, L: { l: len(d(p, A), q.l), r: len(d(p, q.V) + d(q.V, B), q.r), g: len(d(q.V, C), q.g) } }; }
     return s;
   }
+
+  /* ---------- the rope runs through the device ---------- */
+  /* the tension of this rope at which its device lets it run. Controlled from below, the pulley at the anchor takes a part of the pull off the device */
+  const holds = (s, o, k) => s.slip ? s.hold / (Object.values(o.redir || {}).length && o.redir[k] ? o.redir[k].k : 1) : Infinity;
+  /* the same state after the rope has run: every rope that is pulled harder than its device holds gets longer until it is not. What went out does not come back.
+     out: { rope: { m: metres, want: the tension it would have had } }; fell: nothing held, the load stands on the ground */
+  function creep(s, n = load(s)) {
+    let o = solve(s, n), out = {}, to = s; if (!s.slip) return { to, o, out };
+    const over = (q, k) => !q.down && q.ropes[k] && q.ropes[k].T > holds(s, q, k) * (1 + 1e-3);
+    for (let i = 0; i < 80; i++) {
+      /* all that are over the edge run together, as they do; when one of them holds again the others go on */
+      const ks = Object.keys(o.ropes).filter(k => over(o, k)); if (!ks.length) break;
+      const from = to.L, at = d => solve({ ...to, L: { ...from, ...Object.fromEntries(ks.map(k => [k, from[k] + d])) } }, n), still = q => ks.every(k => over(q, k));
+      for (const k of ks) out[k] ||= { m: 0, want: o.ropes[k].T };
+      let a = 0, b = Math.max(0.001, Math.min(...ks.map(k => o.ropes[k].len / (1 + strain(holds(s, o, k))) - from[k]))), q = at(b);
+      for (let j = 0; j < 40 && still(q); j++) { a = b; b *= 2; q = at(b); }
+      /* the least length at which one of them holds, or on which the load stands on the ground */
+      for (let j = 0; j < 40 && b - a > 1e-4; j++) { const c = (a + b) / 2, p = at(c); if (still(p)) a = c; else { b = c; q = p; } }
+      /* ropes that let each other go in turn, a hair at a time: not less than a step that grows, up to 3 cm */
+      if (i > 8) { const step = Math.min(0.03, 0.0005 * 1.25 ** (i - 8)); if (b < step) q = at(b = step); }
+      for (const k of ks) out[k].m += b; to = { ...to, L: { ...from, ...Object.fromEntries(ks.map(k => [k, from[k] + b])) } }; o = q;
+    }
+    return { to, o, out, fell: o.down && Object.keys(out).length > 0 };
+  }
+  /* the one contour that is left, at rest */
+  const alone = s => creep(rest(s), 1).o;
 
   /* the sag of a load that hangs at the share q of the span, beside the sag in the middle at the same pull along the line */
   const evenly = q => Math.max(0.05, 4 * q * (1 - q));
@@ -417,7 +456,7 @@ var IND = (() => {
   /* the same job in another system: what both know goes over, the load stays where it is if the other system can hold it there */
   function convert(s, sys) {
     const d = defaults(sys), o = solve(s), next = { ...d }, skip = k => (sys === "skate" || s.sys === "skate") && k === "hB";
-    for (const k of ["D", "hA", "hB", "mass", "low", "two", "loose", "spare", "gain", "men", "eta", "below"]) if (!skip(k)) next[k] = s[k];
+    for (const k of ["D", "hA", "hB", "mass", "low", "two", "loose", "spare", "gain", "men", "eta", "below", "slip", "hold"]) if (!skip(k) && s[k] !== undefined) next[k] = s[k];
     if (sys !== "skate" && s.sys === "skate") next.hB = s.hA;
     if (sys === "skate") next.hB = Math.min(d.hB, s.hA - 2 > 0.3 ? s.hA - 2 : 0.3);
     if (sys === "tri") {
@@ -437,7 +476,7 @@ var IND = (() => {
   }
 
   /* ---------- the settings ---------- */
-  const MORE = { loose: false, spare: 0.2, eta: 95, below: false };
+  const MORE = { loose: false, spare: 0.2, eta: 95, below: false, slip: false, hold: 6.4 };
   const start = {
     trolley: place({ sys: "trolley", D: 20, hA: 9, hB: 9, mass: 100, low: 1.5, two: true, ...MORE, left: true, right: true, from: 2, gain: 3, men: 1, L: {} }, 8, 6),
     guy: place({ sys: "guy", D: 8, hA: 9, hB: 10, mass: 100, low: 1.5, two: true, ...MORE, gain: 3, men: 1, L: {} }, 3.5, 3.5),
@@ -458,6 +497,7 @@ var IND = (() => {
   function shock(s, o = solve(s)) {
     if (!s.two) return null;
     const id = JSON.stringify(s); if (shocks.has(id)) return shocks.get(id); if (shocks.size > 400) shocks.clear();
+    if (s.slip) { const out = shockSlip(s, o); shocks.set(id, out); return out; }
     const r = rest(s), W = s.mass * G, H0 = o.load[1], at = lam => solve({ ...r, mass: s.mass * lam }, 1);
     let prev = null, E = 0, low = false, out = null;
     for (const lam of LAMS) {
@@ -479,12 +519,55 @@ var IND = (() => {
     if (!out) out = { beyond: true, lam: LAMS[LAMS.length - 1], sink: prev?.d ?? 0, q: prev?.q };
     out.height = o.height - out.sink; shocks.set(id, out); return out;
   }
+  /* The same when the ropes may run through their devices (user, 23.12.2026: the energy spent on it lessens the jerk). F(δ) is again the statics under λ·W, now with the ropes that
+     have run: the work of the devices, their force times the rope that went through, is inside ∫F·dδ. Where no λ is held any more the load goes on down against the greatest force that was.
+     The forces shown: PEAK times the slow pull, never more than without running. The way down is counted by the slow pull itself */
+  function shockSlip(s, o) {
+    const plain = shock({ ...s, slip: false }, o), r = rest(s), W = s.mass * G, H0 = o.load[1]; let L = r.L, seen = {};
+    const at = (lam, from) => { const c = creep({ ...r, L: from, mass: s.mass * lam }, 1); return { d: H0 - c.o.load[1], F: lam * W, lam, q: c.o, L: c.to.L, fell: c.fell, ran: Object.keys(c.out).length > 0 }; };
+    /* the devices hold the whole jerk: nothing runs, nothing more to count */
+    if (plain.q && !plain.ground && !plain.beyond && Object.entries(plain.q.ropes).every(([k, x]) => x.T <= holds(s, plain.q, k))) return plain;
+    const height = o.height, ground = p => ({ ground: true, runs: true, lam: p?.lam ?? 0, sink: height, q: p?.q, height: 0, slid: ran(p?.L || L) }), ran = l => Object.fromEntries(Object.keys(l).map(k => [k, l[k] - r.L[k]]).filter(x => x[1] > 0.001));
+    const E1 = (a, p) => (a.F + p.F) / 2 * (p.d - a.d) - W * (p.d - a.d);
+    let prev = null, E = 0, low = false; const list = [...LAMS];
+    while (list.length) {
+      const lam = list.shift(), p = at(lam, prev ? prev.L : L);
+      if (p.q.down && !p.fell && !p.ran) return plain.ground ? plain : ground(prev);
+      if (p.q.down) {
+        /* between the last λ and this one the devices stop holding: the greatest load they hold */
+        let a = prev, lo = prev ? prev.lam : 0, hi = lam; for (let i = 0; i < 8 && hi - lo > 0.01; i++) { const c = (lo + hi) / 2, x = at(c, prev ? prev.L : L); if (x.q.down) hi = c; else { lo = c; a = x; } }
+        if (!a || a.lam <= 1.0001) return ground(a);
+        const e = E + (prev && a !== prev ? E1(prev, a) : 0); if (e >= 0) { list.unshift(a.lam); if (prev && a.lam - prev.lam < 1e-6) return ground(a); continue; }
+        const sink = a.d - e / (a.F - W); return sink >= height ? ground(a) : done(a, sink);
+      }
+      /* small steps where the rope starts to run: there the way down turns sharply */
+      if (prev && (p.d - prev.d > 0.2 && lam - prev.lam > 0.03 || p.ran && lam - prev.lam > 0.02)) { list.unshift((lam + prev.lam) / 2, lam); continue; }
+      if (prev && p.d > prev.d && p.d > 0) {
+        const a = prev.d < 0 ? { d: 0, F: prev.F + (p.F - prev.F) * (0 - prev.d) / (p.d - prev.d) } : prev, e1 = E + E1(a, p); if (e1 < 0) low = true;
+        if (low && e1 >= 0) { const D = p.d - a.d, k2 = (p.F - a.F) / (2 * D), k1 = a.F - W, x = k2 > 1e-12 ? (-k1 + Math.sqrt(Math.max(0, k1 * k1 - 4 * k2 * E))) / (2 * k2) : -E / k1, t = Math.min(1, Math.max(0, x / D)); const sink = a.d + x; if (!p.ran) return done(at(prev.lam + (lam - prev.lam) * t, prev.L), sink);
+          /* the state that has come down as far: near the edge of the device the load hardly grows while the rope runs */
+          let lo = prev.lam, hi = lam, c = p; for (let i = 0; i < 16 && Math.abs(c.d - sink) > 0.003; i++) { const l = (lo + hi) / 2; c = at(l, prev.L); if (c.d > sink) hi = l; else lo = l; } return done(c, sink); }
+        E = e1;
+      }
+      prev = p;
+    }
+    return { beyond: true, lam: LAMS[LAMS.length - 1], sink: prev?.d ?? 0, q: prev?.q, height: height - (prev?.d ?? 0), slid: ran(prev?.L || L) };
+    function done(p, sink) {
+      const slid = ran(p.L); if (!Object.keys(slid).length) return plain; /* it did not run: the jerk is the one counted without it */
+      const top = (v, w) => Math.min(PEAK * v, Number.isFinite(w) ? w : Infinity), q = p.q, w = plain.ground ? null : plain.q, part = (a, b) => Object.fromEntries(Object.entries(a || {}).map(([k, x]) => [k, { ...x, T: top(x.T, b?.[k]?.T) }]));
+      return { lam: p.lam, sink, height: height - sink, slid, plain, q: { ...q, ropes: part(q.ropes, w?.ropes), pulleys: q.pulleys && part(q.pulleys, w?.pulleys), ...(q.redir ? { redir: part(q.redir, w?.redir) } : {}), anchors: Object.fromEntries(Object.entries(q.anchors).map(([k, v]) => [k, top(v, w?.anchors[k])])) } };
+    }
+  }
   /* how far one contour may still swing down when the other one breaks */
-  const lowest = (o, b, s) => { const k = s && shock(s, o); return k ? k.ground ? -1 : o.height - k.sink : o.height - 2 * Math.max(0, o.height - b.height); };
-  function issues(s, o = solve(s), b = s.two ? solve(rest(s), 1) : null) {
+  const shockOf = shock, lowest = (o, b, s, moving) => { const k = s && !(moving && s.slip) && shock(s, o); return k ? k.ground ? -1 : o.height - k.sink : o.height - 2 * Math.max(0, o.height - b.height); };
+  function issues(s, o = solve(s), b = s.two ? alone(s) : null, moving = false) {
+    /* moving: something is being dragged, the jerk when a contour breaks is left for later: with running ropes it takes up to a second */
+    const shock = moving && s.slip ? () => null : shockOf;
     const out = [], add = (key, level, title, text) => out.push({ key, level, title, text }), top = Object.values(o.ropes).reduce((a, r) => r.T > a.T ? r : a), L = LIMITS;
     if (o.near) add("near", "fix", ru("Груз подтянут к самому анкеру"), ru("Дальше тянуть нельзя: узел или блочок упрётся в анкер, и натяжение вырастет рывком."));
-    if (top.T > L.SLIP) add("tight", "severe", ru("Верёвка перетянута"), ru("В ней {0} кН. В тестах Petzl верёвка начинала ползти через I'D S с {1} кН.", fmt(top.T), fmt(L.SLIP)));
+    const edge = s.slip && !o.down && Object.entries(o.ropes).find(([k, r]) => r.T > 0.98 * holds(s, o, k));
+    if (edge) add("edge", "fix", ru("Верёвка на пределе устройства"), ru("В ней {0} кН, и устройство держит столько же. Сильнее не натянуть: верёвка пойдёт через него.", fmt(edge[1].T)));
+    else if (!s.slip && top.T > L.SLIP) add("tight", "severe", ru("Верёвка перетянута"), ru("В ней {0} кН. В тестах Petzl новая верёвка 11 мм начинала ползти через I'D S с {1} кН, а более тонкая или мягкая раньше.", fmt(top.T), fmt(L.SLIP)));
     else if (top.T > L.STIFF) add("tight", "fix", ru("Верёвка натянута слишком туго"), ru("В ней {0} кН. Petzl не советует больше {1} кН: ручку спускового устройства трудно провернуть.", fmt(top.T), fmt(L.STIFF, 0)));
     if (o.flat !== undefined && !o.down && o.flat < L.SAG - 1e-3 && !(s.sys === "tri" && o.ropes.l.slack)) add("sag", "fix", ru("Соотношение провиса к длине меньше 1:10"), o.flat > 0.002 ? ru("Сейчас 1:{0}, если считать для груза посередине. Чем меньше провис, тем быстрее растёт натяжение: при 1:10 каждая верёвка уже тянет в 2,5 раза сильнее веса.", fmt(1 / o.flat, 0)) : ru("Провиса почти нет. Чем он меньше, тем быстрее растёт натяжение: при 1:10 каждая верёвка уже тянет в 2,5 раза сильнее веса."));
     if (o.jam) add("jam", "minor", ru("Груз поднят до самого блочка"), s.sys === "tri" ? ru("Блочок оттяжки прижат к узлу на грузе. Дальше он уходит вверх вместе с грузом.") : ru("Дальше блочок уходит вверх вместе с грузом. Теперь груз держат обе верёвки, как при перекрёстном вытягивании: сила в каждой зависит от угла и растёт, пока груз приближается к прямой между анкерами."));
@@ -504,7 +587,9 @@ var IND = (() => {
     if (o.down) add("down", "minor", ru("Груз стоит на земле"), ru("Верёвки его не держат или держат не полностью."));
     if (s.two && s.loose && !o.down) add("loose", "minor", ru("Второй контур не натянут"), ru("Весь груз держит первый. Если он порвётся, груз сначала пролетит слабину, а потом его поймает второй."));
     if (!s.two) add("single", "fix", ru("Нет второго контура"), ru("Если верёвка или анкер не выдержат, груз упадёт. Эти схемы собирают в два одинаковых контура."));
-    else if (!o.down && lowest(o, b, s) < 0) add("fall", "fix", ru("При обрыве контура груз достанет до земли"), ru("Он просядет на {0} м, в рывке до {1} м, а до земли {2} м.", fmt(o.height - b.height, 2), fmt(Math.min(o.height, shock(s, o).sink), 2), fmt(o.height, 2)));
+    else if (!o.down && s.slip && shock(s, o)?.runs) add("runs", "severe", ru("При обрыве контура устройство не удержит груз"), ru("Весь груз придётся на второй контур. Устройство держит {0} кН, верёвка пойдёт через него, пока груз не встанет на землю: до неё {1} м.", fmt(s.hold), fmt(o.height, 2)));
+    else if (!o.down && lowest(o, b, s, moving) < 0) add("fall", "fix", ru("При обрыве контура груз достанет до земли"), ru("Он просядет на {0} м, в рывке до {1} м, а до земли {2} м.", fmt(o.height - b.height, 2), fmt(Math.min(o.height, shock(s, o)?.sink ?? o.height), 2), fmt(o.height, 2)));
+    { const k = s.slip && !o.down ? shock(s, o) : null, l = k && !k.ground ? Object.entries(k.slid || {}).sort((x, y) => y[1] - x[1])[0] : null; if (l) add("slides", "minor", ru("При обрыве контура верёвка пойдёт через устройство"), ru("«{0}»: выйдет {1} м, и груз остановится. Просядет он на {2} м вместо {3} м. Petzl предупреждает: рассчитывать на проскальзывание как на защиту нельзя.", ru(SYS[s.sys].ropes[l[0]]), fmt(l[1], 2), fmt(k.sink, 2), k.plain.ground ? "—" : fmt(k.plain.sink, 2))); }
     { const k = shock(s, o), T = k && !k.ground && k.q ? Math.max(...Object.values(k.q.ropes).map(r => r.T)) : 0; if (!o.down && T > L.KNOTTED) add("shock", "severe", ru("Рывок при обрыве контура больше прочности верёвки с узлом"), ru("Если один контур порвётся, во втором верёвка в рывке натянется до {0} кН, а с узлом она держит около {1} кН.", fmt(T), fmt(L.KNOTTED))); }
     return out.sort((a, c) => LEVEL[c.level] - LEVEL[a.level]);
   }
@@ -514,7 +599,7 @@ var IND = (() => {
     const go = (dx, dy) => place(s, x + dx, y + dy), mid = (s.D / 2 - x);
     const lower = () => drops.map(d => [ru("Опустить груз на {0} м", fmt(d, d < 1 ? 2 : 1)), () => go(0, -d), d]), higher = () => drops.map(d => [ru("Поднять груз на {0} м", fmt(d, d < 1 ? 2 : 1)), () => go(0, d), d]), middle = () => [0.1, 0.25, 0.5, 0.75, 1].map(k => [ru("Сдвинуть груз к середине на {0} м", fmt(Math.abs(k * mid))), () => go(k * mid, 0), Math.abs(k * mid)]);
     const set = (text, patch) => [[text, { ...s, ...patch }, 0]], tries = {
-      near: () => [lower()], tight: () => [lower(), middle()], sag: () => [lower()], rolls: () => tries.grip(), stuck: () => [set(ru("Качнуть верёвку, чтобы блочок встал на место"), { h0: undefined, x0: undefined })], jam: () => [[0.2, 0.5, 1, 2].map(d => [ru("Выдать {0} м рабочей верёвки", fmt(d)), { ...s, L: { ...s.L, r: s.L.r + d } }, d])],
+      near: () => [lower()], tight: () => [lower(), middle()], edge: () => [lower(), middle()], runs: () => [higher()], sag: () => [lower()], rolls: () => tries.grip(), stuck: () => [set(ru("Качнуть верёвку, чтобы блочок встал на место"), { h0: undefined, x0: undefined })], jam: () => [[0.2, 0.5, 1, 2].map(d => [ru("Выдать {0} м рабочей верёвки", fmt(d)), { ...s, L: { ...s.L, r: s.L.r + d } }, d])],
       grip: () => [set(ru("Добавить управляющие верёвки"), {})].map(() => [[ru("Добавить управляющие верёвки"), () => { const t = { ...s, left: true, right: true, L: { ...s.L, l: 1, r: 1 } }; return place(t, o.load[0], o.load[1]); }, 0]]),
       hits: () => tries.grip(), loose: () => [set(ru("Натянуть оба контура одинаково"), { loose: false })], heavy: () => [],
       crew: () => [...(s.men > 1 ? [set(ru("Людей на верёвке: {0}", Math.max(1, Math.floor(6 / s.gain))), { men: Math.max(1, Math.floor(6 / s.gain)) })] : []), ...(s.gain > 3 ? [set(ru("Полиспаст {0}:1", 3), { gain: 3 })] : [])],
@@ -535,9 +620,9 @@ var IND = (() => {
   /* the shortest and the longest this rope can sensibly be, the others left as they are: to the tension at which it slips or to the anchor, and to the ground or till it is slack */
   function span(s, k) {
     const L0 = s.L[k], end = (sg, over) => { let a = L0, b = L0, st = 0.02 * (s.D + s.hA); for (let i = 0; i < 80; i++) { b = a + sg * st; if (b < 0.4 || over(solve({ ...s, L: { ...s.L, [k]: b } }))) break; a = b; } b = Math.max(0.4, b); for (let i = 0; i < 14; i++) { const c = (a + b) / 2; if (over(solve({ ...s, L: { ...s.L, [k]: c } }))) b = c; else a = c; } return a; };
-    return [end(-1, o => o.near || Object.values(o.ropes).some(r => r.T > LIMITS.SLIP)), end(1, o => o.down || o.ropes[k].slack)];
+    return [end(-1, o => o.near || Object.values(o.ropes).some(r => r.T > (s.slip ? s.hold : LIMITS.SLIP))), end(1, o => o.down || o.ropes[k].slack)];
   }
 
-  return { shock, BELOW, below, PULLEYS, CARABINER, left, load, rest, free, parked, grip, run, stuck, roll, heightAt, solve3, forces3, anchors3, work, lowering, convert, issues, advise, score, LEVEL, span, lowest, fmt, G, SYS, LIMITS, GAIN, KNOT, pull, strain, settle, solve, read, lengthFor, place, moved, trail, defaults, anchors };
+  return { shock, creep, alone, holds, GRIPS, PEAK, BELOW, below, PULLEYS, CARABINER, left, load, rest, free, parked, grip, run, stuck, roll, heightAt, solve3, forces3, anchors3, work, lowering, convert, issues, advise, score, LEVEL, span, lowest, fmt, G, SYS, LIMITS, GAIN, KNOT, pull, strain, settle, solve, read, lengthFor, place, moved, trail, defaults, anchors };
 })();
 if (typeof module !== "undefined") module.exports = IND;

@@ -99,7 +99,7 @@ console.log(calculate("highline", { tension_kN: 2, segments: [{ length_m: 60, ma
 
 Every answer is `{ ok: true, kind, model, notice, result }` or `{ ok: false, kind, errors: [{ path, message }] }`. `model` says which version of the source was used. `notice` is the warning above in one sentence: show it next to the numbers. A value that does not exist is `null`.
 
-**Units and directions.** Names end in `_m`, `_kN`, `_kg`, `_g` (multiples of gravity), `_g_per_s`, `_mps`, `_kmh`, `_s`, `_deg`, `_pct`. A force at an anchor is the force along the rope unless it is called horizontal or vertical.
+**Units and directions.** Names end in `_m`, `_kN`, `_kg`, `_g` (multiples of gravity), `_g_per_s`, `_mps`, `_kmh`, `_s`, `_deg`, `_pct`. A force at an anchor is the force along the rope unless it is called horizontal or vertical. Where a rope goes on over the anchor to another one (an extension, a redirect, a control rope from below), it is the force of both strands of the rope together on the anchor.
 
 ### highline
 
@@ -110,30 +110,36 @@ Every answer is `{ ok: true, kind, model, notice, result }` or `{ ok: false, kin
 | `anchor_kN` | force at the anchor that takes more; `anchorA`, `anchorB`: each end, total, horizontal, vertical |
 | `person_kN`, `person_g` | force on the person |
 | `depth_m` | how far the line goes down under the anchors; the feet are `person.feetBelowLine_m` lower |
-| `onset_g_per_s` | how fast the force grows |
+| `onset_g_per_s` | how fast the force grows from the weight to the peak, taking the line as a spring between standing and the lowest point |
 | `strengthRatio` | strength of the weakest webbing over the force at the anchor, without knots and connectors |
+
+The rest of the answer: `span_m`; `line`: its `weight_kg`, `emptySag_m` (its own sag without the person) and `leastAnchor_kN`, the least force its anchor can show from the weight of the line alone, or `null` when the tension asked for is above it. A tension below it cannot be rigged: everything is then counted with `leastAnchor_kN` instead, and a remark says so. `noBackup`: the segments without a backup. `backup[]`, per segment: `tightFrom_kN`, the tension of the line at which the backup starts to carry, `walking_kN`, the greatest tension while walking, and `tightWhileWalking`. `wind`: the extra force at the anchor of a steady side wind of `speed_mps` (`extraAnchor_kN`), and whether it `matters` on a line this long. `person`: `feetBelowLine_m` and the `margin` factors of `withMargin`. `remarks`, below.
 
 `min` and `max` come from two stiffnesses of the webbing: as published and 1.5 times stiffer (1.5 and 2.5 times for standing). They are not error bounds. `withMargin` is the upper number times 1.3 for forces and 4/3 for depth, chosen from the comparison below.
 
-A segment has `main` and `backup`, each a material id or a list of pieces in a row. `backup: "same"` is the material of the main, `"none"` is a line without a backup. A shock absorber (`bun:…`) is a segment of its own.
+A segment has `main` and `backup`, each a material id or a list of pieces in a row. `backup: "same"` is the material of the main, `"none"` is a line without a backup. A shock absorber (`bun:…`) is a segment of its own and keeps its length, while the webbing is stretched to the tension, so a line of shock absorbers only is refused. Its backup is 150 % longer unless `backupExtra_pct` says otherwise, and the highline counts it as weightless, whatever weight `materials()` gives.
 
 ### ropeJump
 
 Systems: `pendulum`, `horizontal`, `inclined`, `block`, `skateblock`, `aBases`, `polish`. `jumps[0]` is the normal jump, then come the failures (one of the two systems fails, a stopper fails and so on) and the jump with a run-up. A rig is taken as two equal systems, and `ropes_kN` is the force in one rope of one system.
 
-`fall_m` is from the exit to the lowest point, for the same point of the body. `clearance_m` is what remains under the feet. `peak_kN` is the whole force on the jumper. `backToWall_m` is the smallest distance to the wall on the way back. With `series: true` each jump also has its curves in time and the path of the jumper.
+`fall_m` is from the exit to the lowest point, for the same point of the body. `clearance_m` is what remains under the feet. `peak_kN` is the whole force on the jumper. `backToWall_m` is the smallest distance to the wall on the way back; closer than 1.5 m or 5 % of the jump rope, whichever is more, in the normal jump is a remark of the level `danger` (`todo: "wall"`). `pulley_kN` is the largest load on a pulley of the rig, the redirects aside; in the Polish rig it is the larger of two, `pulleyQ_kN` on the pulley Q of the main base, where the secondary ends, and `pulleyR_kN` on R, where the jump rope hangs on the secondary (with `attachment: "knot"` a knot, not a pulley). A jump whose calculation diverged has `unstable: true`, and the first remark says so (`todo: "unstable"`): its numbers mean nothing. With `series: true` each jump also has its curves in time and the path of the jumper.
 
 ### zipline
 
-`riders` has the lightest, the given and the heaviest person: speed, place and time of the stop, braking, swing, clearance, tension. On ropes the rider hangs on two of them, and `ropeBreaks` is the break of one.
+`riders` has the lightest, the given and the heaviest person: speed, place and time of the stop, braking, swing, clearance, tension. `mass_kg` must lie between `massMin_kg` and `massMax_kg`. Without a brake `speedAtBrake_kmh` is `null`. On ropes the rider hangs on two of them, and `ropeBreaks` is the break of one.
+
+`input` is the whole line as counted. A default that does not suit the line given, such as a brake that starts 27 m before the end of a line of 30 m, the tension of a long cable, or a range of riders without the person given, takes the nearest value that does, and its name is in `fittedDefaults`. A value you give is never changed.
 
 ### ropeAccess
 
-Systems: `trolley`, `deviation`, `crossHaul`, `skateblock`, `offPlane`. Give the place of the load (`load`) or the unloaded lengths of the ropes (`ropes_m`). `atAsked: false` means that the load cannot be held where you asked, and `load_m` is where it hangs. `toHaul_kN` and `toLower_kN` include the friction of the pulleys. `contourBreaks` is the failure of one of two systems: the rest afterwards and the peak.
+Systems: `trolley`, `deviation`, `crossHaul`, `skateblock`, `offPlane`. Give the place of the load (`load`) or the unloaded lengths of the ropes (`ropes_m`). `atAsked: false` means that the load cannot be held where you asked, and `load_m` is where it hangs. On a trolley the place along the carrying rope is where its control ropes or the hands hold it: `atAsked` stays `true` without a control rope, and a remark says whether it rolls away when let go. `toHaul_kN` and `toLower_kN` include the friction of the pulleys. `contourBreaks` is the failure of one of two systems: the rest afterwards and the peak.
+
+Slip: give `deviceHolds_kN`, the slow pull at which a rope starts to run through its descender or belay device (makers give it for their devices; the page's default is 6.4). A rope pulled harder runs until its pull falls to that value: `ranThrough` says how far each rope ran at rest, what it would have pulled (`wanted_kN`) and whether the load went down to the ground (`fell`); the lengths in `input.ropes_m` and the place are those after it ran. After a contour breaks, the energy spent on the rope that runs lessens the jerk: `peak.ranThrough_m` and `peak.sink_m` say how far, and the forces shown are at most 1.4 times `deviceHolds_kN`. `runsToGround: true` means the devices cannot stop the load before the ground. A rope controlled from below takes a part of the pull off its device at the pulley of its anchor. Do not count on slip as protection: makers warn against it. Without `deviceHolds_kN` nothing runs.
 
 ### Remarks
 
-`remarks` in the last three have one scale: `note`, `caution`, `serious`, `danger`. No remarks does not mean that the rig is safe. The texts are in English, Spanish or Russian (`lang`).
+`remarks` in all four have one scale: `note`, `caution`, `serious`, `danger`. No remarks does not mean that the rig is safe; a highline has only a few of them. `todo`, where there is one, says in one word what the remark is about. The texts are in English, Spanish or Russian (`lang`).
 
 ### Your own ropes and webbings
 
@@ -179,9 +185,11 @@ A jump on A-shaped bases takes one to two minutes, and some clients stop waiting
 Four engines, because the four problems differ:
 
 - **Highline**: energy balance between two moments of rest. The person falls from standing or from the top of a bounce and stops at the lowest point. The leash ring slides along the webbing with friction 0.1. Between line and person stand the leash of dynamic rope and the body as a spring of 40 kN/m. Half the weight of the line moves with the person. On lines from 150 m the effects of waves and air are added by formulas fitted to a separate time-stepping model.
-- **Rope jumping**: every rope is a chain of masses in 3D, stepped through time. It has pulleys with friction (efficiency 0.85 at 180°), redirects, loss of energy in the rope on unloading, air on the body and the ropes, wind, and tracking in the air.
+- **Rope jumping**: every rope is a chain of masses in 3D, stepped through time. It has pulleys with friction (efficiency 0.85 at 180°, see below), redirects, loss of energy in the rope on unloading, air on the body and the ropes, wind, and tracking in the air.
 - **Zipline**: the cable finds its balance at each place of the trolley, and the ride is stepped through time with air, rolling, brake and swing. A term for the waves is added to the tension.
 - **Rope access**: static balance of straight stretching ropes, with pulley friction for hauling and lowering. The peak when one system fails comes from an energy balance.
+
+Pulley efficiency, one rule for every model: the efficiency η is given for a 180° turn of the rope, the way makers measure it (Petzl: a 1:1 redirect, 100 kg lifted at 1.5 m/min, efficiency = load / pull; RopeLab: 180°, 100 kg, 11 mm rope, efficiency = √(lowering / raising)). EN 12278 does not test efficiency. A wheel loses in its axle by the force on it, T₁ − T₂ = c·|T⃗₁ + T⃗₂| with c = (1 − η)/(1 + η): η at 180°, nothing for a straight rope; what is left behind it at a turn θ is k = [(1 − c²cos θ) − √((1 − c²cos θ)² − (1 − c²)²)] / (1 − c²). A carabiner, a fixed surface, follows Euler, k = η^(θ/π). A descender (an I'D S or any other) is always taken as at 180°, whatever the angle; today only the rope access haul systems have one (the 3:1 through an I'D S, 0.33). Test: `test/efficiency.js`. For η 0.85: k is 0.9396 at 45°, 0.8914 at 90°, 0.8606 at 135°. Before 0.4.0 rope jumping used Euler with 0.85 per full turn (0.92 at 180°).
 
 Shared assumptions: g 9.81 m/s², air 1.2 kg/m³, drag area of a falling person 0.7 m², drag coefficient of a rope 1.2, leash 1.5 m. They are in [model/phys.js](model/phys.js) with their reasons.
 
@@ -238,7 +246,7 @@ Limits such as 6 g, 7 times the strength of a rope or 1 m of room are choices of
 The calculator itself is developed in another repository, `highline-calc`, which is not public. The physics is changed there and copied here:
 
 - `model/` is a copy. Do not edit it: CI compares every file with the checksums in [model/SOURCE.json](model/SOURCE.json), where the source commit is recorded too, and whether it had uncommitted changes. The comments inside are the author's own notes, partly about files that are not here.
-- `src/` is the interface around it: names, units, checks. No physics. `mcp/` is the server on top of it.
+- `src/` is the interface around it: names, units, checks. No physics. `mcp/` is the server on top of it. Node can load `src/index.js` without the build; it then puts the few names the engines share (`RJE`, `RJ_LANG` and others) among the globals, which `dist/` keeps to itself.
 - `dist/` and `schema/` are built from the two.
 
 ```

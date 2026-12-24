@@ -29,7 +29,7 @@ const highline = {
       length_m: n("Its length along the line.", 0.01, 5000),
       main: { anyOf: [mat("Webbing, rope or shock absorber."), pieces("Main")], description: "The main." },
       backup: { anyOf: [mat("Webbing or rope, \"same\" as the main (the default; under a main of pieces, its first piece) or \"none\"."), pieces("Backup")], description: "The backup.", default: "same" },
-      backupExtra_pct: n("How much longer the backup is than the main, per cent.", 0, 400, 8),
+      backupExtra_pct: n("How much longer the backup is than the main, per cent. Without it 8, and 150 under a shock absorber.", 0, 400),
     }, ["length_m", "main"]) },
     materials: OWN, lang: LANG,
   }, ["tension_kN", "segments"]),
@@ -63,7 +63,7 @@ const all = "p h i b s a pl", RIG = {
   knotAt_pct: ["kPos", n("With \"extended\": where the knot is on the base, per cent from A. Without it, across from the exit.", 1, 99), "h i"],
   exitToKnot_m: ["dist", n("Inclined bases with \"knot\": from the exit to the knot. Without it, 0.85 of the jump rope.", 0.1, 3000), "i"],
   jumpExtension: ["ext.J", o("With \"extended\": the rest of the jump rope from the knot to its own anchor.", { material: mat("Rope."), length_m: n("Its length.", 0.1, 3000), angle_deg: n("From the vertical: 0 straight up, 90 level.", 0, 180, 90), planAngle_deg: n("In plan from the direction A to B: 90 across the base towards the wall, -90 away. Without it the angle is found so that the knot is loaded across the base.", -180, 180) }, ["material", "length_m"]), "h i pl"],
-  stopper: ["stop", section("Inclined bases: the stopper. Without it, static rope of 1.15 of the jump rope.", LAST), "i"],
+  stopper: ["stop", section("Inclined bases: the stopper. Without it, static rope of 1.15 of the jump rope; with the exit above 50 m no longer than 0.8 of its height less the jump rope, and not shorter than 3 m.", LAST), "i"],
   stopperAnchorAlong_m: ["sAlong", n("Anchor of the stopper (Polish rig: anchor C of the secondary) along the base from A in plan.", -3000, 3000), "i pl"],
   stopperAnchorAside_m: ["sSide", n("The same anchor aside from the line of the base, positive towards the exit.", -3000, 3000), "i pl"],
   stopperAnchorAboveExit_m: ["sH", n("Anchor of the stopper above the exit; negative: below.", -1000, 1000), "i"],
@@ -119,6 +119,7 @@ const INDF = {
   pulleyEfficiency_pct: ["eta", n("Of the pulleys at a turn of 180 degrees; 42 is a bare carabiner and counts as rubbing along the arc.", 20, 99), "trolley guy cross skate tri"],
   controlFromBelow: ["below", b("The controlled ropes turn over a pulley at their anchor down to a descender on the ground.", false), "trolley guy cross tri"],
   leftControl: ["left", b("Trolley: a control rope from the left.", true), "trolley"], rightControl: ["right", b("Trolley: a control rope from the right.", true), "trolley"],
+  deviceHolds_kN: ["hold", n("Slip: the pull at which a rope starts to run through its descender or belay device (a slow pull, as the makers give it). When given, a rope pulled harder runs until its pull falls to this, at rest and after a contour breaks; a pulley at the anchor of a rope controlled from below takes its part of the pull off the device. Not given: the ropes never run.", 0.5, 15), "trolley guy cross skate tri"],
   haulRatio: ["gain", { type: "number", enum: [1, 3, 6], description: "Mechanical advantage of the haul system on the rope: 1, 3 or 6.", default: 3 }, "trolley guy cross skate tri"], people: ["men", { type: "integer", enum: [1, 2, 3, 4], description: "How many people pull.", default: 1 }, "trolley guy cross skate tri"],
 };
 INDF.people[1].type = "number";

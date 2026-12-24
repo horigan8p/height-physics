@@ -85,6 +85,12 @@
       "description": "Trolley: a control rope from the right.",
       "default": true
     },
+    "deviceHolds_kN": {
+      "type": "number",
+      "description": "Slip: the pull at which a rope starts to run through its descender or belay device (a slow pull, as the makers give it). When given, a rope pulled harder runs until its pull falls to this, at rest and after a contour breaks; a pulley at the anchor of a rope controlled from below takes its part of the pull off the device. Not given: the ropes never run.",
+      "minimum": 0.5,
+      "maximum": 15
+    },
     "haulRatio": {
       "type": "number",
       "enum": [

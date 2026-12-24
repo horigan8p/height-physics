@@ -1,5 +1,5 @@
 "use strict";
-const { RJ, DATA } = require("./engines.js"), { RIG, RJ_SYSTEMS } = require("./schema.js"), { rjKey, extras, extraOf, check, entry } = require("./materials.js");
+const { RJ, DATA } = require("./engines.js"), { say } = require("./text.js"), { RIG, RJ_SYSTEMS } = require("./schema.js"), { rjKey, extras, extraOf, check, entry } = require("./materials.js");
 const has = (k, sys) => RIG[k][2].split(" ").includes(sys), str = v => String(v), LEVEL = ["note", "caution", "serious", "danger"], plain = s => String(s ?? "").replace(/<[^>]+>/g, "");
 const num = v => { const t = String(v ?? "").trim(); return t === "" ? null : RJ.num(t); };
 const sections = l => (l || []).map(t => ({ material: t.mat.replace(/^db:own /, ""), ...(num(t.len) ? { length_m: num(t.len) } : {}), ...(t.mat.startsWith("bun:") ? { bungeeLimit_pct: num(t.limit) || 150 } : {}) }));
@@ -70,14 +70,20 @@ function ropeJump(input) {
       const sw = RJ.swingOf(r);
       return {
         id: r.id, name: r.name, ...(r.what ? { what: r.what } : {}), peak_g: r.G, peak_kN: r.kN, peakAt_s: r.tPeak, onset_g_per_s: r.onset, freeFall_m: r.freeFall, fall_m: RJ.fallOf(r), clearance_m: r.clear,
-        swing_m: sw ? sw.w : null, backToWall_m: Number.isFinite(r.wall) ? r.wall : null, ...(Number.isFinite(r.wall) ? { backToWall_mps: r.wallV, backToWallAt_s: r.wallT } : {}), ropes_kN: r.ropes, anchors_kN: r.anchors, pulley_kN: r.pulley, ...(r.blowup ? { unstable: true } : {}),
+        swing_m: sw ? sw.w : null, backToWall_m: Number.isFinite(r.wall) ? r.wall : null, ...(Number.isFinite(r.wall) ? { backToWall_mps: r.wallV, backToWallAt_s: r.wallT } : {}), ropes_kN: r.ropes, anchors_kN: r.anchors, pulley_kN: r.pulley, ...(r.pulleyQ !== undefined ? { pulleyQ_kN: r.pulleyQ, pulleyR_kN: r.pulleyR } : {}), ...(r.blowup ? { unstable: true } : {}),
         ...(input.series ? { series: { columns: ["t_s", "g", "base_kN", "stopper_kN", "jumpRope_kN", "speed_mps"], rows: r.series }, path: { columns: ["t_s", "x_m", "y_m", "z_m"], rows: r.frames.map(f => [f.t, ...f.J]) } } : {}),
       };
     };
+    /* back to the wall in the normal jump: the limit of the page (LIMITS.WALL), which the model only uses for its advice */
+    const n = o.runs[0], near = Math.max(RJ.LIMITS.WALL[0], RJ.LIMITS.WALL[1] * o.g.Lj), fmt = RJ.fmt;
+    const wall = Number.isFinite(n.wall) && n.wall < near ? [{ level: "danger", title: say(n.wall <= 0 ? "Удар о стену" : "Близко к стене"), text: n.wall <= 0 ? say("{0}: через {1} с после прыжка прыгун возвращается к стене под экзитом и бьётся о неё со скоростью {2} м/с.", n.name, fmt(n.wallT), fmt(n.wallV || 0))
+      : say("{0}: через {1} с после прыжка прыгун проходит в {2} м от стены под экзитом со скоростью {3} м/с. Ближе {4} м мы считаем возвратом к стене.", n.name, fmt(n.wallT), fmt(n.wall), fmt(n.wallV || 0), fmt(near)), todo: "wall" }] : [];
+    /* a run that diverged (blowup): its numbers mean nothing, and the remarks made from them neither */
+    const lost = [...o.runs, o.runup].filter(r => r.blowup), unstable = lost.length ? [{ level: "danger", title: say("Расчёт разошёлся"), text: say("{0}: модель не справилась с этой навеской, числам не верьте. Так бывает, когда своя верёвка слишком лёгкая для своей жёсткости: проверьте её вес и кривую.", lost.map(r => r.name).join(", ")), todo: "unstable" }] : [];
     return { ok: true, result: {
       rig: { system: input.system, ...show(st) }, fromDefaults: Object.keys(show(st)).filter(k => !(k in rig)),
       jumps: [...o.runs, o.runup].map(run),
-      remarks: [...o.rate.issues.map(i => ({ level: LEVEL[i.level] ?? "danger", title: plain(i.title), text: plain(i.text), ...(i.todo ? { todo: plain(i.todo) } : {}) })), ...(o.g.warn || []).map(w => ({ level: "caution", title: plain(w.title), text: plain(w.text) })).filter(w => !o.rate.issues.some(i => plain(i.title) === w.title))],
+      remarks: [...unstable, ...o.rate.issues.map(i => ({ level: LEVEL[i.level] ?? "danger", title: plain(i.title), text: plain(i.text), ...(i.todo ? { todo: plain(i.todo) } : {}) })), ...wall, ...(o.g.warn || []).map(w => ({ level: "caution", title: plain(w.title), text: plain(w.text) })).filter(w => !o.rate.issues.some(i => plain(i.title) === w.title))],
       clearanceAsked_m: { normal: o.rate.needN, failure: o.rate.needF },
     } };
   } finally { if (mine.length) RJ.setData(DATA); }

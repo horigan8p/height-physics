@@ -316,10 +316,19 @@ const RJE = (() => {
      Shifted at once from the side that pulls more (as for a pulley rolling along a base) it lost energy the way friction does:
      ~8 m of rope run over the block in the catch, and the block system caught at 3,0 G instead of the 3,9 G of the energy
      balance of the book (Seregin p. 33); with a speed it is 3,66 G and 24,7 m against 3,90 G and 26,1 m (15.12.2026) */
+  /* the friction of a pulley (one rule for the whole project, user 23.12.2026, PHYSICS.md «КПД блочка»): its efficiency η is given for 180°, as the makers
+     measure it; a wheel loses in its axle by the force on it, T1 − T2 = c·|T1 + T2| (vectors), c = (1 − η)/(1 + η), as in the rope access engine.
+     mu carries η as e^(−μπ) (rig.js muPulley); cosT: the cosine of the turn of the rope, 1 straight on. Returns how many times one side may pull
+     harder than the other before the rope runs: 1/η at 180°, 1 straight on (Euler e^(μθ) before 23.12.2026: as much at 180°, less in between) */
+  function wheel(mu, cosT) {
+    if (!(mu > 0)) return 1;
+    const e = Math.exp(-mu * Math.PI), c = (1 - e) / (1 + e), c2 = c * c, b = 1 - c2 * cosT;
+    return (1 - c2) / (b - Math.sqrt(Math.max(0, b * b - (1 - c2) * (1 - c2))));
+  }
   function slideInert(S, s, ea, eb) {
     if (ea.tramo !== eb.tramo) { s.v = 0; return; }
     if (s.mr === undefined) s.mr = [s.a, s.b].reduce((m, c) => m + c.els.reduce((q, e) => q + e.mu * e.l0, 0), 0) + 0.5;
-    const cosT = Math.max(-1, Math.min(1, ea.ux * eb.ux + ea.uy * eb.uy + ea.uz * eb.uz)), k = Math.exp(s.mu * Math.acos(cosT));
+    const cosT = Math.max(-1, Math.min(1, ea.ux * eb.ux + ea.uy * eb.uy + ea.uz * eb.uz)), k = wheel(s.mu, cosT);
     const ta = ea.T, tb = eb.T, v = s.v || 0;
     let F;
     if (v > 1e-4) F = ta - k * tb; else if (v < -1e-4) F = k * ta - tb;
@@ -335,7 +344,7 @@ const RJE = (() => {
   function slideOnce(S, s, relaxStep, ea, eb) {
     {
       if (ea.tramo !== eb.tramo) return;
-      const cosT = Math.max(-1, Math.min(1, ea.ux * eb.ux + ea.uy * eb.uy + ea.uz * eb.uz)), k = Math.exp(s.mu * Math.acos(cosT));
+      const cosT = Math.max(-1, Math.min(1, ea.ux * eb.ux + ea.uy * eb.uy + ea.uz * eb.uz)), k = wheel(s.mu, cosT);
       const ta = ea.T, tb = eb.T;
       let g = 0, kk = 1;
       if (ta > k * tb) { g = ta - k * tb; kk = k; }
@@ -405,7 +414,7 @@ const RJE = (() => {
             const total = pieces.reduce((a, q) => a + q.l0, 0), LA = Math.hypot(...pr.Q.map((v, j) => v - pr.A[j])), LB = Math.hypot(...pr.Q.map((v, j) => v - pr.B[j]));
             const [p1, p2] = cut(pieces, [total * LA / (LA + LB)]), hb = Math.max(h0, Math.min(2, (LA + LB) / 40) * h0);
             const c1 = chain(S, grp, k, grp, A, Q, p1, hb), c2 = chain(S, grp, k, grp, Q, B, p2, hb);
-            const sl = { a: c1, b: c2, node: Q, mu: ct.pulley?.mu ?? 0.026, moved: 0, pulley: true, redirect: false, spider: true };
+            const sl = { a: c1, b: c2, node: Q, mu: ct.pulley?.mu ?? 0.0517, moved: 0, pulley: true, redirect: false, spider: true };
             S.sliders.push(sl);
             /* rigid slings (user, 16.12.2026): a link that only pulls, with no stretch and no mass; a dynamic spider: a chain of its rope.
                The stiff Dyneema chain needed a time step of 0,13 ms and gave nothing a rigid link does not */
@@ -444,7 +453,7 @@ const RJE = (() => {
         const jp = [{ ...last, l0: gap }, ...ct.jump.tramos.map(t => ({ l0: t.len, mat: t.mat, back: t.back || null, ratio: t.ratio || 1, tramo: ++id }))];
         jp[1] = { ...jp[1], l0: Math.max(0.3, jp[1].l0 - gap) };
         const jc = chain(S, "jump", ci, "jump", Pn, Hn, jp, hj);
-        S.sliders.push({ a: lc, b: jc, node: Pn, mu: ct.pulley?.mu ?? 0.03, moved: 0, pulley: false, redirect: false, block: true });
+        S.sliders.push({ a: lc, b: jc, node: Pn, mu: ct.pulley?.mu ?? 0.0517, moved: 0, pulley: false, redirect: false, block: true });
         S.contours.push({ A, B: N, P: Pn, RA: null, RB: null, FA: null, FB: null, S: null, SF: null, T0, block: true, chains: S.chains.filter(c => c.contour === ci), slider: null, dir: unitOf(bl.N.map((v, k) => v - bl.A[k])) });
         return;
       }
@@ -465,7 +474,7 @@ const RJE = (() => {
         const c1 = chain(S, "base", ci, "base", N, Pn, p1, size(Ln)), c2 = chain(S, "base", ci, "base", Pn, A, p2, size(Lu)), c3 = chain(S, "base", ci, "base", A, Kn, p3, size(Lu));
         const jl = ct.jump.tramos.reduce((a, t) => a + t.len, 0), hj = Math.max(1, Math.min(2, jl / 25)) * h0;
         chain(S, "jump", ci, "jump", Kn, Hn, ct.jump.tramos.map(t => ({ l0: t.len, mat: t.mat, back: t.back || null, ratio: t.ratio || 1, tramo: ++id })), hj);
-        const mu = ct.pulley?.mu ?? 0.03;
+        const mu = ct.pulley?.mu ?? 0.0517;
         /* the knot (user, 19.12.2026) right above the pulley of the block: the rope cannot run out towards the lower anchor, so the block does not
            go up; running the other way it takes the knot to the pulley at A, which is as far as the block can go down: to twice the distance */
         S.sliders.push({ a: c1, b: c2, node: Pn, mu, moved: 0, pulley: false, redirect: false, block: true, skate: true, ...(sk.knot ? { max: 0 } : {}) }, { a: c2, b: c3, node: A, mu, moved: 0, pulley: false, redirect: false, block: true, skate: true, ...(sk.knot ? { min: 0.3 - Lu, room: Lu } : {}) });
@@ -478,7 +487,7 @@ const RJE = (() => {
          secondary sags most or where the jump rope, held at the exit, keeps it. In the jump the secondary takes the catch and passes it
          to the base, Q runs along the base, R along the secondary */
       if (ct.polish) {
-        const pl = ct.polish, T0 = (pl.T0 || 1) * 1000, mu = ct.pulley?.mu ?? 0.026, pm = ct.pulley?.mass ?? 0.27;
+        const pl = ct.polish, T0 = (pl.T0 || 1) * 1000, mu = ct.pulley?.mu ?? 0.0517, pm = ct.pulley?.mass ?? 0.27;
         const A = node(S, P(pl.A), true, 0), B = node(S, P(pl.B), true, 0), C = node(S, P(pl.C), true, 0);
         const Q = node(S, P(pl.Q), false, pm + 0.1), R = node(S, P(pl.R), false, ct.rMass ?? pm);
         let id = ci * 1000;
@@ -554,7 +563,7 @@ const RJE = (() => {
       });
       chains.forEach((c, k) => {
         if (k < chains.length - 1) {
-          const node = joints[k + 1], mu = node === Pn ? (ct.pulley?.mu ?? 0.035) : node === RA ? exA.mu : exB.mu;
+          const node = joints[k + 1], mu = node === Pn ? (ct.pulley?.mu ?? 0.05175) : node === RA ? exA.mu : exB.mu;
           S.sliders.push({ a: c, b: chains[k + 1], node, mu, moved: 0, pulley: node === Pn, redirect: node !== Pn, fixed: node === Pn && !!ct.knot });
         }
       });
@@ -804,6 +813,9 @@ const RJE = (() => {
     return Math.min(ka, kb);
   }
   /* time step: the stiffest element against its lightest node */
+  /* 5 µs (2e-5 before 23.12.2026): the ropes of the catalogue ask for 20 µs and more; lighter and stiffer ones of the user's are counted
+     up to 4 times slower instead of wrongly. A step 6 times longer than the rope asks for still held in the tests; beyond it the run is unstable */
+  const DT_MIN = 5e-6, DT_OVER = 6;
   function stepOf(S) {
     let dt = 2e-3;
     const sliding = new Set(S.sliders.flatMap(s => [s.a, s.b]));
@@ -814,7 +826,10 @@ const RJE = (() => {
       const mn = Math.min(S.m[e.a] || Infinity, S.m[e.b] || Infinity, e.mu * l || Infinity);
       if (mn < Infinity) dt = Math.min(dt, 0.35 * Math.sqrt(mn / k), 0.5 * mn / (BETA * k));
     }
-    return Math.max(dt, 2e-5);
+    /* the floor keeps a run short; below it the step is too long for the rope, so the least step asked for is kept (review 23.12.2026:
+       a light stiff rope of the user's ran away or gave three times the force with no sign) */
+    S.dtNeed = Math.min(S.dtNeed ?? Infinity, dt);
+    return Math.max(dt, DT_MIN);
   }
   /* after the catch the jumper swings slowly: elements twice as long allow a step twice as long (15.12.2026: a jump from
      hundreds of metres swings for a minute, and the first catch needs the fine rope only while it lasts) */
@@ -956,7 +971,8 @@ const RJE = (() => {
       if (t >= nextFrame) { r.frames.push(frame(S, t, F / (mass * G))); nextFrame += coarse ? 5 * frameEvery : frameEvery; }
       if (!(Math.abs(z[J]) < 1e4)) { r.blowup = true; break; }
     }
-    r.steps = steps;
+    r.steps = steps; r.dtNeed = S.dtNeed;
+    if (S.dtNeed * DT_OVER < DT_MIN) r.blowup = true;
     r.peakG = r.peakF / (mass * G);
     /* the rise to the peak starts where the force last passed 1 G */
     for (const [t, g] of r.series) { if (t > r.tPeak) break; if (g < 1) r.t1 = t; }
@@ -1007,7 +1023,7 @@ const RJE = (() => {
     return f;
   }
 
-  return { G, material, strainAt, strainUnder, build, setup, prepare, clone, twin, run, cut };
+  return { G, material, strainAt, strainUnder, build, setup, prepare, clone, twin, run, cut, wheel };
 })();
 
 if (typeof module !== "undefined") module.exports = RJE;

@@ -1,14 +1,14 @@
 {
  "project": "highline-calc",
  "physics": {
-  "version": "0.1.1",
-  "print": "cf7a9b1170ea",
-  "numbers": "cd0bc7c4f503"
+  "version": "0.7.0",
+  "print": "2b01ef250823",
+  "numbers": "723e11415edb"
  },
- "commit": "5d08df28ae98e5859f3626a0287b514deb0cb49a",
- "commitDate": "2026-12-22T18:27:16-03:00",
+ "commit": "8c06da0997ed13eaafa5b9a01fbdd043db30a439",
+ "commitDate": "2026-12-24T05:36:12+00:00",
  "uncommitted": [],
- "synced": "2026-12-22",
+ "synced": "2026-12-24",
  "files": {
   "phys.js": {
    "from": [
@@ -29,7 +29,7 @@
     "calc/reference.json"
    ],
    "how": "copied byte for byte",
-   "sha256": "87bd6093d57bed3f2c3c9c0120ad8d0dde6419283345f04541a4dc0df04d734b"
+   "sha256": "ddeedc65ec40a05966226b0f07c11065287036c4b972153f6ea99b928472de4c"
   },
   "rj/materials.js": {
    "from": [
@@ -43,14 +43,14 @@
     "calc/rj/engine.js"
    ],
    "how": "copied byte for byte",
-   "sha256": "f9cb3505d7cadaa2198a4963941ff7749b3e515593790b1b945d25a355dec654"
+   "sha256": "20eb720e3d43502023d686780e37f5fb44069debc6cfa087313725ca0d6c907a"
   },
   "rj/rig.js": {
    "from": [
     "calc/rj/rig.js"
    ],
    "how": "copied byte for byte",
-   "sha256": "01187c9a059bb6c1edfe003a6786eb3920ae6799b586c7fdd34b321855cbb0c6"
+   "sha256": "6576af2d046f5d1d5d361d9b08e1e887a8ed2c1c354d28d295e080c284936a39"
   },
   "rj/lang.js": {
    "from": [
@@ -64,14 +64,14 @@
     "calc/rj/tests/unit.js"
    ],
    "how": "copied byte for byte",
-   "sha256": "d825de795d2221e4b70a102a93e268cd62b40a9627fda83d7a4861956118f70a"
+   "sha256": "ed96c19d3e7d3c621a3ad21e608e6f97377281f70d7949aff97be35edc855a93"
   },
   "zip/engine.js": {
    "from": [
     "calc/zip/engine.js"
    ],
    "how": "copied byte for byte",
-   "sha256": "59b0e990fd910661cc7640e99069064211eee4fa33c89f42678851081d3e600a"
+   "sha256": "93df8ca8f73e3c501d6313198345bf30503d7b21b9503da4b47e6ef19adfb789"
   },
   "zip/model.js": {
    "from": [
@@ -92,14 +92,14 @@
     "calc/ind/engine.js"
    ],
    "how": "copied byte for byte",
-   "sha256": "22915a087173c88f920dc2c5706a5949042952c9ee1604c7ef20c5824a88e70a"
+   "sha256": "65aac266b5b39ec789c0e02e265651b7c8de526db122b9ad739b7a116e7e8714"
   },
   "ind/tests/unit.js": {
    "from": [
     "calc/ind/tests/unit.js"
    ],
    "how": "copied byte for byte",
-   "sha256": "e03ab2d905c2841e6858123ceb70532793cf2f3db6ca2984dc2b4be22763931c"
+   "sha256": "02a9c3b6e421d9701537622c75d9ee1280cce4149b0077b11c689a86dbab6cbd"
   },
   "rj/studies/track_gps.js": {
    "from": [
@@ -113,7 +113,7 @@
     "calc/src/app.js"
    ],
    "how": "declarations taken out unchanged",
-   "sha256": "bfc4344f5c97468f2ac7d69c6ea22473d6378fb5bdf2eabbf90b77ea670d5470"
+   "sha256": "838b43858f46bef5edaacbd5fdb2407ba3012e9e74fe1c8431cc4fc917db2699"
   },
   "data.json": {
    "from": [
@@ -159,7 +159,7 @@
     "calc/rj/lang/es.zip.json"
    ],
    "how": "only the texts of the engines",
-   "sha256": "9a85538eddd346d138199193cf7e3c7de85c39ea3af4eac904f574f45677d9d1"
+   "sha256": "2ff0310056a47cf7a0bdbc3aca425373fc49c9584c437c5ee72a93835eb500d2"
   },
   "fixtures.json": {
    "from": [
