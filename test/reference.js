@@ -1,7 +1,7 @@
 "use strict";
 /* The reference values of the calculator (calc/reference.js, copied as model/reference.json): 6 highline cases through highline(), 14 jumps, 6 rides on a trolley and 5 haul systems through the engines, set up as there.
    The tolerances are those of the calculator. */
-const H = require("../dist/height-physics.js"), { RJ, RJE, ZIP, ZIPM, IND } = H.engines, REF = require("../model/reference.json"), TOL = REF.tolerance, METRES = new Set(["ff", "low", "sag", "x", "y"]), tolOf = k => TOL[k.split(" ")[0]], now = {};
+const H = require("../dist/height-physics.js"), { RJ, RJE, ZIP, ZIPM, IND } = H.engines, REF = require("../model/reference.json"), TOL = REF.tolerance, METRES = new Set(["ff", "low", "sag", "x", "y", "sink", "ran"]), tolOf = k => TOL[k.split(" ")[0]], now = {};
 const LINES = {
   "50 m nylon 1,5 kN": { tension_kN: 1.5, dynamicLeash: false, segments: [{ length_m: 50, main: "avg:flat", backupExtra_pct: 8 }] },
   "100 m polyester 2 kN, dynamic leash": { tension_kN: 2, dynamicLeash: true, segments: [1, 2].map(() => ({ length_m: 50, main: "avg:soft", backupExtra_pct: 6 })) },
@@ -15,6 +15,8 @@ for (const sys of ["p", "h", "i", "b", "s", "a", "pl"]) {
 }
 for (const [name, x] of Object.entries({ defaults: {}, "steel 12 mm, 300 m, no brake": { D: "300", hA: "40", hB: "10", cable: "s12", T: "12", brake: "none" } })) ZIPM.evaluate(ZIPM.read({ ...ZIP.DEFAULTS, ...x }).s, false, true).riders.forEach((q, i) => { now[`zip ${name}, rider ${i + 1}`] = { T: q.TA, v: q.top, t: q.t, sag: q.sag }; });
 for (const sys of Object.keys(IND.SYS)) { const o = IND.solve(IND.defaults(sys)); now["ind " + sys] = { ...Object.fromEntries(Object.entries(o.ropes).map(([k, q]) => ["rope " + k, q.T])), x: o.x, y: o.y }; }
+/* a rope that runs through its device when one contour breaks */
+for (const [sys, hold] of [["trolley", 2.3], ["cross", 2.3]]) { const s = { ...IND.defaults(sys), mass: 250, slip: true, hold }, k = IND.shock(s); now["ind slip " + sys] = { sink: k.sink, ran: Math.max(...Object.values(k.slid)), peak: Math.max(...Object.values(k.q.ropes).map(q => q.T)) }; }
 let bad = 0, worst = 0, at = "";
 for (const [id, want] of Object.entries(REF.values)) for (const [k, w] of Object.entries(want)) {
   const g = now[id]?.[k], off = METRES.has(k) ? Math.abs(g - w) : Math.abs(g - w) / Math.max(Math.abs(w), 1e-3), share = off / tolOf(k);

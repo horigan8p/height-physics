@@ -540,10 +540,13 @@ var IND = (() => {
         const e = E + (prev && a !== prev ? E1(prev, a) : 0); if (e >= 0) { list.unshift(a.lam); if (prev && a.lam - prev.lam < 1e-6) return ground(a); continue; }
         const sink = a.d - e / (a.F - W); return sink >= height ? ground(a) : done(a, sink);
       }
-      if (prev && p.d - prev.d > 0.2 && lam - prev.lam > 0.03) { list.unshift((lam + prev.lam) / 2, lam); continue; }
+      /* small steps where the rope starts to run: there the way down turns sharply */
+      if (prev && (p.d - prev.d > 0.2 && lam - prev.lam > 0.03 || p.ran && lam - prev.lam > 0.02)) { list.unshift((lam + prev.lam) / 2, lam); continue; }
       if (prev && p.d > prev.d && p.d > 0) {
         const a = prev.d < 0 ? { d: 0, F: prev.F + (p.F - prev.F) * (0 - prev.d) / (p.d - prev.d) } : prev, e1 = E + E1(a, p); if (e1 < 0) low = true;
-        if (low && e1 >= 0) { const D = p.d - a.d, k2 = (p.F - a.F) / (2 * D), k1 = a.F - W, x = k2 > 1e-12 ? (-k1 + Math.sqrt(Math.max(0, k1 * k1 - 4 * k2 * E))) / (2 * k2) : -E / k1, t = Math.min(1, Math.max(0, x / D)); return done(at(prev.lam + (lam - prev.lam) * t, prev.L), a.d + x); }
+        if (low && e1 >= 0) { const D = p.d - a.d, k2 = (p.F - a.F) / (2 * D), k1 = a.F - W, x = k2 > 1e-12 ? (-k1 + Math.sqrt(Math.max(0, k1 * k1 - 4 * k2 * E))) / (2 * k2) : -E / k1, t = Math.min(1, Math.max(0, x / D)); const sink = a.d + x; if (!p.ran) return done(at(prev.lam + (lam - prev.lam) * t, prev.L), sink);
+          /* the state that has come down as far: near the edge of the device the load hardly grows while the rope runs */
+          let lo = prev.lam, hi = lam, c = p; for (let i = 0; i < 16 && Math.abs(c.d - sink) > 0.003; i++) { const l = (lo + hi) / 2; c = at(l, prev.L); if (c.d > sink) hi = l; else lo = l; } return done(c, sink); }
         E = e1;
       }
       prev = p;

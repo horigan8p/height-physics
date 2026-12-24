@@ -49,5 +49,10 @@ const dev = run({ system: "deviation", mass_kg: 200, deviceHolds_kN: 2 }).contou
 ok("deviation: it runs down to the ground", dev.hitsGround && dev.runsToGround && dev.peak === null, JSON.stringify(dev));
 ok("deviation: without slip no runsToGround", run({ system: "deviation", mass_kg: 200 }).contourBreaks.runsToGround === undefined);
 
+/* a skate block near the edge of its device: the rope runs a little and the load stops a little lower (physics 0.7.0; before it, the answer came without running) */
+const sk = h => run({ system: "skateblock", mass_kg: 90, deviceHolds_kN: h }).contourBreaks.peak, s85 = sk(0.85), s90 = sk(0.9), s20 = sk(2);
+ok("skate block 0.85 kN: the rope runs", s85.ranThrough_m?.carrying > 0.08 && s85.sink_m > 0.22, JSON.stringify(s85));
+ok("skate block: a weaker device lets more run", s85.ranThrough_m.carrying > s90.ranThrough_m.carrying && s85.sink_m > s90.sink_m);
+ok("skate block 2 kN: nothing runs", s20.ranThrough_m === undefined);
 console.log(`slip: ${n - bad} of ${n}`);
 process.exit(bad ? 1 : 0);

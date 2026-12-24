@@ -1,5 +1,5 @@
 {
- "written": "2026-12-23",
+ "written": "2026-12-24",
  "tolerance": {
   "T": 0.01,
   "v": 0.01,
@@ -17,7 +17,10 @@
   "sec": 0.05,
   "leash": 0.01,
   "anchor": 0.01,
-  "sag": 0.05
+  "sag": 0.05,
+  "sink": 0.02,
+  "ran": 0.02,
+  "peak": 0.01
  },
  "values": {
   "hl 50 m nylon 1,5 kN": {
@@ -256,6 +259,16 @@
    "rope g": 0.2794,
    "x": 5,
    "y": 4
+  },
+  "ind slip trolley": {
+   "sink": 0.94,
+   "ran": 0.537,
+   "peak": 3.223
+  },
+  "ind slip cross": {
+   "sink": 0.718,
+   "ran": 0.57,
+   "peak": 3.223
   }
  }
 }
